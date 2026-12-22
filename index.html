@@ -303,7 +303,7 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
 #cozinha .fechar-cheio{display:none}
 #cozinha.cheio:not(.focado) .fechar-cheio{display:block;position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,252,246,.92);color:var(--verde2);font:500 16px "EB Garamond",serif;box-shadow:0 6px 18px rgba(44,43,35,.25);cursor:pointer}
 #cozinha.cheio:not(.focado) .cena{flex:1;height:auto;touch-action:none;cursor:grab}
-#cozinha.cheio:not(.focado):not(.arrastou) .guia::after{content:" · arraste para ver tudo"}
+#cozinha.cheio:not(.focado):not(.arrastou) .guia::after{content:" · arraste para os lados"}
 #cozinha.cheio:not(.focado) .guia{top:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
 #cozinha.cheio.pedir-giro:not(.focado) .fechar-cheio{top:calc(78px + env(safe-area-inset-top))}
 #cozinha .abrir-cheio{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 28px;border:0;border-radius:999px;background:var(--verde);color:#F7F1E7;font:500 19px "EB Garamond",serif;letter-spacing:.02em;box-shadow:0 10px 28px rgba(30,36,22,.45),0 0 0 4px rgba(247,241,231,.55);cursor:pointer;white-space:nowrap;animation:chama 2.8s ease-in-out infinite}
@@ -321,6 +321,26 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
 #cozinha .painel .aceite input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--verde)}
 #cozinha .painel .aceite strong{font-weight:500;color:var(--ink)}
 #presentes .politica{margin:16px auto 0;max-width:700px;font-size:14px;color:var(--suave)}
+#cozinha .ajuda{display:none}
+#cozinha.cheio:not(.focado) .ajuda{display:grid;place-items:center;position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,252,246,.92);color:var(--verde2);font:600 22px "Cormorant Garamond",serif;box-shadow:0 6px 18px rgba(44,43,35,.25);cursor:pointer}
+#cozinha .tutorial{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,22,14,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .3s}
+#cozinha .tutorial.on{opacity:1}
+#cozinha .tutorial .caixa{width:min(100%,420px);max-height:100%;overflow:auto;background:var(--creme);border-radius:24px;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#cozinha .tutorial .rot{margin:0 0 12px;font:500 26px/1.1 "Cormorant Garamond",serif;color:var(--verde2);text-align:center}
+#cozinha .tutorial ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+#cozinha .tutorial li{display:flex;gap:14px;align-items:center}
+#cozinha .tutorial li b{display:block;font-weight:500;font-size:17px;color:var(--ink)}
+#cozinha .tutorial li span{font-size:15px;color:var(--suave);line-height:1.35}
+#cozinha .tutorial .ic{flex:none;width:52px;height:52px;border-radius:16px;background:#fff;border:1px solid rgba(156,122,60,.25);display:grid;place-items:center;color:var(--verde);font-style:normal}
+#cozinha .tutorial .ic.num{font:500 26px "Cormorant Garamond",serif;color:var(--ouro)}
+#cozinha .tutorial .arrasta svg{animation:ladoalado 1.8s ease-in-out infinite}
+@keyframes ladoalado{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+#cozinha .tutorial .pontinho{width:18px;height:18px;border-radius:50%;background:#D7B66F;box-shadow:0 0 0 4px rgba(255,250,236,.9),0 0 0 6px rgba(215,182,111,.6)}
+#cozinha .tutorial .girar{margin:16px 0 0;background:#fff;border:1px solid rgba(156,122,60,.25);border-radius:14px;padding:10px 14px;font-size:15px;color:var(--suave)}
+#cozinha .tutorial .girar summary{cursor:pointer;color:var(--verde2);font-weight:500;min-height:28px}
+#cozinha .tutorial .girar p{margin:8px 0 0;line-height:1.4}
+#cozinha .tutorial .girar b{font-weight:500;color:var(--ink)}
+#cozinha .tutorial .comecar{width:100%;margin-top:16px}
 #presentes .rodape{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;align-items:end;margin-top:28px}
 #presentes .prog{margin:0 0 8px;height:10px;border-radius:99px;background:rgba(156,122,60,.15);overflow:hidden}
 #presentes .prog div{height:100%;width:0;background:linear-gradient(90deg,var(--ouro),var(--ouro2));transition:width 1s}
@@ -459,7 +479,25 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
         <p class="guia">Toque em um módulo para escolher</p>
         <button type="button" class="abrir-cheio"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M2 9h20v-3H2zM12 6v15M12 6c-1.5-3.5-6-3.5-6-1s3.5 1 6 1c2.5 0 6 1.5 6-1s-4.5-2.5-6 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Escolher presente</button>
         <button type="button" class="fechar-cheio" aria-label="Sair da tela cheia">✕ Fechar</button>
-        <div class="giro" role="status"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5a8.5 8.5 0 0 1 4-5M20.5 14.5a8.5 8.5 0 0 1-4 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Gire o celular para ver melhor</span><button type="button" aria-label="Fechar aviso">×</button></div>
+        <button type="button" class="ajuda" aria-label="Como funciona">?</button>
+        <div class="tutorial" hidden role="dialog" aria-label="Como escolher seu presente">
+          <div class="caixa">
+            <p class="rot">Como escolher seu presente</p>
+            <ol>
+              <li><i class="ic arrasta"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24h32M8 24l5-5M8 24l5 5M40 24l-5-5M40 24l-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><b>Veja todos os módulos</b><span>Arraste a cozinha para os lados com o dedo.</span></div></li>
+              <li><i class="ic"><span class="pontinho"></span></i><div><b>Toque num ponto dourado</b><span>Cada ponto é um módulo da cozinha.</span></div></li>
+              <li><i class="ic num">3</i><div><b>Escolha as cotas e seu nome</b><span>Quantas quiser, e se quiser, deixe um recado.</span></div></li>
+              <li><i class="ic num">4</i><div><b>Pague com Pix ou cartão</b><span>Na página segura da InfinitePay. Depois você volta para cá.</span></div></li>
+            </ol>
+            <details class="girar">
+              <summary>Quer ver a cozinha inteira? Deite o celular</summary>
+              <p>Ative a rotação automática e vire o celular:</p>
+              <p><b>Android:</b> puxe a barra do topo para baixo e toque em <em>Girar automaticamente</em>.</p>
+              <p><b>iPhone:</b> deslize do canto superior direito para baixo e desligue o cadeado de <em>Bloqueio de rotação</em>.</p>
+            </details>
+            <button type="button" class="btn comecar">Começar</button>
+          </div>
+        </div>
       </div>
       <div class="painel" hidden tabindex="-1" role="dialog" aria-label="Detalhes do presente">
         <button type="button" class="voltar">← Voltar para a cozinha</button>

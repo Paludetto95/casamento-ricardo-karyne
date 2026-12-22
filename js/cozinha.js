@@ -234,22 +234,22 @@ function quadro(now) {
 }
 let tipoFim = null;
 
-const giro = raiz.querySelector('.giro');
-async function telaCheiaHorizontal() {
-  // tela cheia + horizontal (Android); no iPhone fica só o aviso para girar
-  raiz.classList.add('pedir-giro'); // some sozinho se a tela girar (CSS só mostra na vertical)
-  const limite = ms => new Promise((_, n) => setTimeout(() => n(), ms));
-  try {
-    if (raiz.requestFullscreen && !document.fullscreenElement) await Promise.race([raiz.requestFullscreen({ navigationUI: 'hide' }), limite(1500)]);
-    if (screen.orientation?.lock) { await Promise.race([screen.orientation.lock('landscape'), limite(1500)]); raiz.classList.remove('pedir-giro'); }
-  } catch {}
+async function telaCheia() {
+  // tela cheia em pé (sem forçar rotação); quem quiser deita o celular com a rotação automática
+  try { if (raiz.requestFullscreen && !document.fullscreenElement) await Promise.race([raiz.requestFullscreen({ navigationUI: 'hide' }), new Promise((_, n) => setTimeout(n, 1500))]); } catch {}
 }
+/* ---------- tutorial ---------- */
+const tut = raiz.querySelector('.tutorial');
+const jaViu = () => { try { return localStorage.getItem('rk-tutorial') === '1'; } catch { return false; } };
+function mostrarTutorial() { if (!tut) return; tut.hidden = false; requestAnimationFrame(() => tut.classList.add('on')); tut.querySelector('.comecar')?.focus({ preventScroll: true }); }
+function fecharTutorial() { if (!tut) return; tut.classList.remove('on'); setTimeout(() => tut.hidden = true, 300); try { localStorage.setItem('rk-tutorial', '1'); } catch {} }
+tut?.querySelector('.comecar')?.addEventListener('click', e => { e.stopPropagation(); fecharTutorial(); });
+tut?.addEventListener('click', e => e.stopPropagation());
+raiz.querySelector('.ajuda')?.addEventListener('click', e => { e.stopPropagation(); mostrarTutorial(); });
 function sairTelaCheia() {
-  try { screen.orientation?.unlock?.(); } catch {}
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
   raiz.classList.remove('pedir-giro');
 }
-giro?.querySelector('button')?.addEventListener('click', e => { e.stopPropagation(); raiz.classList.remove('pedir-giro'); });
 // histórico: tela cheia = 1 passo, módulo aberto = mais 1 (o voltar do celular desfaz um de cada vez)
 let passos = 0;
 const empurra = tipo => { try { history.pushState({ cozinha: tipo }, ''); passos++; } catch {} };
@@ -257,7 +257,8 @@ function medir() { W = cenaEl.clientWidth; H = cenaEl.clientHeight; camEl.style.
 function entrarCheio(forcar = false) {
   if (cheioAtivo() || (!forcar && !imersivo())) return false;
   raiz.classList.add('cheio'); document.documentElement.classList.add('trava-rolagem');
-  pan = { x: 0, y: 0 }; telaCheiaHorizontal(); empurra('geral'); medir();
+  pan = { x: 0, y: 0 }; telaCheia(); empurra('geral'); medir();
+  if (!jaViu()) setTimeout(mostrarTutorial, 250);
   Object.assign(v, geral());
   return true;
 }
