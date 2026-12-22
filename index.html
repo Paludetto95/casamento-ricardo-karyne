@@ -604,6 +604,38 @@ footer img{height:110px;width:auto;margin:0 auto 14px}
 footer p{margin:0;font:500 22px "Cormorant Garamond",serif;letter-spacing:.12em;color:#F2E8D3}
 footer small{display:block;margin-top:6px;font-size:15px;color:#C9BFA8}
 </style>
+<section id="musica" class="band" aria-label="Nossa música">
+  <div class="cartao-musica">
+    <div class="tela"><div id="yt-player"></div></div>
+    <div class="info">
+      <p class="rot">Nossa música</p>
+      <p class="titulo">Janeiro a Janeiro</p>
+      <p class="artista">Roberta Campos · voz de Lizandra</p>
+    </div>
+  </div>
+</section>
+
+<button type="button" id="som" aria-label="Tocar música" hidden><span class="barras" aria-hidden="true"><i></i><i></i><i></i></span><svg class="nota" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+
+<style>
+#musica{background:var(--creme);padding-block:clamp(40px,7vw,70px)}
+.cartao-musica{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:24px;background:rgba(255,252,246,.8);border:1px solid rgba(156,122,60,.25);border-radius:24px;padding:16px;box-shadow:0 20px 40px -28px rgba(44,43,35,.4)}
+.cartao-musica .tela{flex:none;width:260px;height:200px;border-radius:16px;overflow:hidden;background:#000}
+.cartao-musica .tela iframe{width:100%;height:100%;border:0;display:block}
+.cartao-musica .rot{margin:0;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--ouro)}
+.cartao-musica .titulo{margin:6px 0 2px;font:500 30px/1.1 "Cormorant Garamond",serif;color:var(--verde2)}
+.cartao-musica .artista{margin:0;color:var(--suave);font-size:16px}
+@media (max-width:600px){.cartao-musica{flex-direction:column;text-align:center}.cartao-musica .tela{width:100%;max-width:340px;height:200px}}
+#som{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:250;width:48px;height:48px;border-radius:50%;border:1px solid rgba(156,122,60,.35);background:rgba(255,252,246,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--verde2);display:grid;place-items:center;box-shadow:0 8px 22px rgba(44,43,35,.22);cursor:pointer}
+#som[hidden]{display:none}
+body.travado #som{display:none}
+#som .barras{display:none;gap:3px;align-items:flex-end;height:18px}
+#som .barras i{width:3px;background:var(--verde);border-radius:2px;animation:eq 1s ease-in-out infinite}
+#som .barras i:nth-child(2){animation-delay:-.3s}#som .barras i:nth-child(3){animation-delay:-.6s}
+#som.tocando .barras{display:flex}#som.tocando .nota{display:none}
+@keyframes eq{0%,100%{height:5px}50%{height:18px}}
+@media (prefers-reduced-motion:reduce){#som .barras i{animation:none;height:12px}}
+</style>
 <footer>
   <img src="img/rk.png" alt="Monograma RK">
   <p>RICARDO &amp; KARYNE</p>
@@ -650,6 +682,7 @@ footer small{display:block;margin-top:6px;font-size:15px;color:#C9BFA8}
   if(new URLSearchParams(location.search).get('presente')==='ok'){document.body.classList.remove('travado');env.remove();setTimeout(()=>document.getElementById('presentes').scrollIntoView(),300)}
   const abrir=()=>{
     if(env.classList.contains('f1'))return;
+    try{window.tocarMusica&&window.tocarMusica()}catch(e){}
     scrollTo(0,0);
     if(reduz){fechar();return}
     env.classList.add('f1');
@@ -670,6 +703,36 @@ footer small{display:block;margin-top:6px;font-size:15px;color:#C9BFA8}
   };
   tique();setInterval(tique,1000);
 }
+</script>
+<script>
+/* música ambiente: começa no toque do selo (o navegador exige um toque), volume baixo, em loop */
+(() => {
+  const ID = '8iQumRiTuOI', VOL = 20, btn = document.getElementById('som');
+  let player = null, pronto = false, querTocar = false;
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('yt-player', {
+      host: 'https://www.youtube-nocookie.com', videoId: ID,
+      playerVars: { loop: 1, playlist: ID, playsinline: 1, rel: 0, modestbranding: 1, controls: 1 },
+      events: {
+        onReady: () => { pronto = true; player.setVolume(VOL); btn.hidden = false; if (querTocar) player.playVideo(); },
+        onStateChange: e => { const t = e.data === YT.PlayerState.PLAYING; btn.classList.toggle('tocando', t); btn.setAttribute('aria-label', t ? 'Pausar música' : 'Tocar música'); }
+      }
+    });
+  };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  window.tocarMusica = () => { querTocar = true; if (pronto) { player.setVolume(VOL); player.playVideo(); } };
+  btn.addEventListener('click', () => {
+    if (!pronto) return;
+    if (player.getPlayerState() === YT.PlayerState.PLAYING) { player.pauseVideo(); querTocar = false; } else window.tocarMusica();
+  });
+  // se a pessoa entrou sem passar pelo envelope (ex.: voltou do pagamento), começa no primeiro toque
+  addEventListener('pointerdown', function primeiro() {
+    if (document.getElementById('env')) return;
+    removeEventListener('pointerdown', primeiro, true);
+    if (!querTocar && !sessionStorage.getItem('rk-som-off')) window.tocarMusica();
+  }, true);
+  btn.addEventListener('click', () => { try { if (btn.classList.contains('tocando')) sessionStorage.setItem('rk-som-off', '1'); else sessionStorage.removeItem('rk-som-off'); } catch {} });
+})();
 </script>
 </body>
 </html>
