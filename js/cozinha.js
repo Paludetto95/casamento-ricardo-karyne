@@ -172,7 +172,7 @@ pn.pix.addEventListener('click', async () => {
 let W = 1, H = 1, atual = null, hover = null;
 const v = { s: 1, x: 0, y: 0, r: 0 };        // estado aplicado
 let anim = null, t0Pan = performance.now();
-const imersivo = () => matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)').matches;
+const imersivo = () => matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 520px) and (pointer: coarse)').matches;
 const movel = () => W / H < 1 && !raiz.classList.contains('cheio');
 function geral() {
   const s = Math.max(W / IW, H / IH);
@@ -227,9 +227,26 @@ function quadro(now) {
 let tipoFim = null;
 
 let historico = false;
+const giro = raiz.querySelector('.giro');
+async function telaCheiaHorizontal() {
+  // tela cheia + horizontal (Android); no iPhone fica só o aviso para girar
+  raiz.classList.add('pedir-giro'); // some sozinho se a tela girar (CSS só mostra na vertical)
+  const limite = ms => new Promise((_, n) => setTimeout(() => n(), ms));
+  try {
+    if (raiz.requestFullscreen && !document.fullscreenElement) await Promise.race([raiz.requestFullscreen({ navigationUI: 'hide' }), limite(1500)]);
+    if (screen.orientation?.lock) { await Promise.race([screen.orientation.lock('landscape'), limite(1500)]); raiz.classList.remove('pedir-giro'); }
+  } catch {}
+}
+function sairTelaCheia() {
+  try { screen.orientation?.unlock?.(); } catch {}
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
+  raiz.classList.remove('pedir-giro');
+}
+giro?.querySelector('button')?.addEventListener('click', e => { e.stopPropagation(); raiz.classList.remove('pedir-giro'); });
 function entrarCheio() {
   if (raiz.classList.contains('cheio') || !imersivo()) return false;
   raiz.classList.add('cheio'); document.documentElement.classList.add('trava-rolagem');
+  telaCheiaHorizontal();
   try { history.pushState({ cozinha: 1 }, ''); historico = true; } catch {}
   W = cenaEl.clientWidth; H = cenaEl.clientHeight;
   camEl.style.width = IW + 'px'; camEl.style.height = IH + 'px';
@@ -237,6 +254,7 @@ function entrarCheio() {
 }
 function sairCheio() {
   if (!raiz.classList.contains('cheio')) return;
+  sairTelaCheia();
   raiz.classList.remove('cheio'); document.documentElement.classList.remove('trava-rolagem');
   W = cenaEl.clientWidth; H = cenaEl.clientHeight;
   if (historico) { historico = false; try { history.back(); } catch {} }
