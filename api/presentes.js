@@ -33,7 +33,6 @@ export default async function handler(req, res) {
         if (cotas > resta) { cheio = resta; return; }
         reg = { id: crypto.randomUUID(), modulo, moduloNome: NOMES[modulo], cotas, ip, valor: cotas * COTA, nome, recado, status: 'pendente', data: new Date().toISOString() };
         lista.push(reg); await gravar(lista);
-        t[modulo] = (t[modulo] || 0) + cotas;
       });
     } catch (e) { if (e.message === 'ocupado') return res.status(409).json({ erro: 'Muita gente presenteando agora, tente de novo em instantes.' }); throw e; }
     if (cheio === -1) return res.status(429).json({ erro: 'Muitos pedidos sem pagamento em pouco tempo. Conclua um pagamento ou tente de novo mais tarde.' });
