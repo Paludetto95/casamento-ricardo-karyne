@@ -26,9 +26,9 @@ export default async function handler(req, res) {
     try {
       await comTrava(async lista => {
         t = contar(lista);
-        // anti-abuso: no máximo 3 reservas pendentes por conexão a cada 30 min
+        // anti-abuso: no máximo 6 pedidos sem pagamento por conexão a cada 30 min
         const recentes = lista.filter(x => x.ip === ip && x.status === 'pendente' && Date.now() - Date.parse(x.data) < 30 * 60000).length;
-        if (recentes >= 3) { cheio = -1; return; }
+        if (recentes >= 6) { cheio = -1; return; }
         const resta = MODULOS[modulo] - (t[modulo] || 0);
         if (cotas > resta) { cheio = resta; return; }
         reg = { id: crypto.randomUUID(), modulo, moduloNome: NOMES[modulo], cotas, ip, valor: cotas * COTA, nome, recado, status: 'pendente', data: new Date().toISOString() };
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
         t[modulo] = (t[modulo] || 0) + cotas;
       });
     } catch (e) { if (e.message === 'ocupado') return res.status(409).json({ erro: 'Muita gente presenteando agora, tente de novo em instantes.' }); throw e; }
-    if (cheio === -1) return res.status(429).json({ erro: 'Você já tem presentes aguardando pagamento. Conclua o pagamento ou tente de novo em 30 minutos.' });
+    if (cheio === -1) return res.status(429).json({ erro: 'Muitos pedidos sem pagamento em pouco tempo. Conclua um pagamento ou tente de novo mais tarde.' });
     if (cheio !== null) return res.status(409).json({ erro: cheio ? `Agora restam só ${cheio} cota(s) neste módulo.` : 'Este módulo acabou de ser completado.', tomadas: t });
 
     // link de pagamento com o valor exato (InfinitePay Checkout)

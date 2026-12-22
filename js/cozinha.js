@@ -43,7 +43,6 @@ async function carregar() {
     tomadas = (await r.json()).tomadas || {};
   } catch {
     modoDemo = true; tomadas = {};
-    lerDemo().forEach(x => tomadas[x.modulo] = (tomadas[x.modulo] || 0) + x.cotas);
   }
   atualizarTudo();
 }
@@ -57,7 +56,6 @@ async function salvar(reg) {
   } else {
     const l = lerDemo(); l.push({ ...reg, data: new Date().toISOString() });
     try { localStorage.setItem(LS, JSON.stringify(l)); } catch {}
-    tomadas[reg.modulo] = (tomadas[reg.modulo] || 0) + reg.cotas;
   }
   atualizarTudo();
 }
@@ -147,7 +145,7 @@ pn.form.addEventListener('submit', async e => {
     const resp = await salvar({ modulo: p.id, moduloNome: p.nome, cotas: n, valor: n * COTA, nome, recado });
     const cotasTxt = `${n} ${n > 1 ? 'cotas' : 'cota'}`, link = resp?.link || p.link || cfg.linkCota;
     pn.form.hidden = true; pn.ok.hidden = false;
-    pn.obrigado.textContent = `Obrigado, ${nome.split(' ')[0]}! ${n > 1 ? 'Suas' : 'Sua'} ${cotasTxt} no módulo ${p.nome} ${n > 1 ? 'foram registradas' : 'foi registrada'}.`;
+    pn.obrigado.textContent = `Obrigado, ${nome.split(' ')[0]}! Agora é só concluir o pagamento ${n > 1 ? 'das suas' : 'da sua'} ${cotasTxt} no módulo ${p.nome}. Elas aparecem na cozinha assim que o pagamento for confirmado.`;
     if (link) { pn.pagar.hidden = false; pn.pagar.href = link; pn.pagar.target = resp?.link ? '_self' : '_blank'; pn.pagar.removeAttribute('aria-disabled'); pn.pagar.textContent = 'Ir para o pagamento'; }
     else { pn.pagar.hidden = false; pn.pagar.removeAttribute('href'); pn.pagar.setAttribute('aria-disabled', 'true'); pn.pagar.textContent = 'Link de pagamento em breve'; }
     pn.pix.hidden = !PIX.chave;

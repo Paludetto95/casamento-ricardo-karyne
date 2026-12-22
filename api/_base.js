@@ -25,7 +25,6 @@ export function senhaOk(dada) {
 export const ipDe = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
 export const hashIp = ip => crypto.createHash('sha256').update('rk-' + ip).digest('hex').slice(0, 16);
 export const HANDLE = process.env.INFINITEPAY_HANDLE || '';
-const RESERVA_MIN = 30; // cotas pendentes ficam reservadas por 30 min
 
 // Banco: Vercel Blob privado (um arquivo JSON com todos os presentes)
 import { put, get, del } from '@vercel/blob';
@@ -57,13 +56,10 @@ export async function comTrava(fn) {
 export { gravar };
 export async function salvarReg(reg) { return comTrava(async lista => { const i = lista.findIndex(x => x.id === reg.id); if (i >= 0) lista[i] = reg; else lista.push(reg); await gravar(lista); }); }
 export async function lerReg(id) { return (await todos()).find(x => x.id === id) || null; }
-// conta cotas pagas + pendentes ainda dentro da reserva
+// conta somente cotas PAGAS (confirmadas pela InfinitePay)
 export function contar(lista) {
-  const t = {}, agora = Date.now();
-  lista.forEach(x => {
-    const vale = x.status === 'pago' || (x.status !== 'cancelado' && agora - Date.parse(x.data) < RESERVA_MIN * 60000);
-    if (vale) t[x.modulo] = (t[x.modulo] || 0) + x.cotas;
-  });
+  const t = {};
+  lista.forEach(x => { if (x.status === 'pago') t[x.modulo] = (t[x.modulo] || 0) + x.cotas; });
   return t;
 }
 // confere direto com a InfinitePay (o webhook não é assinado)
