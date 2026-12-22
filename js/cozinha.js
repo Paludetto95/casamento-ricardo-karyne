@@ -252,10 +252,20 @@ function sairTelaCheia() {
 let passos = 0;
 const empurra = tipo => { try { history.pushState({ cozinha: tipo }, ''); passos++; } catch {} };
 function medir() { W = cenaEl.clientWidth; H = cenaEl.clientHeight; camEl.style.width = IW + 'px'; camEl.style.height = IH + 'px'; ajustaPontos(); }
-function entrarCheio(forcar = false) {
+const lugar = document.createElement('div'); lugar.className = 'cozinha-lugar'; raiz.before(lugar);
+function entrarCheio(forcar = false, auto = false) {
   if (cheioAtivo() || (!forcar && !imersivo())) return false;
+  const r = raiz.getBoundingClientRect();
+  lugar.style.height = r.height + 'px'; // segura o espaço na página
   raiz.classList.add('cheio'); document.documentElement.classList.add('trava-rolagem');
-  pan = { x: 0, y: 0 }; telaCheia(); empurra('geral'); medir();
+  // o cartão cresce até ocupar a tela, como parte do site
+  try {
+    raiz.animate([
+      { clipPath: `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 18px)` },
+      { clipPath: 'inset(0px 0px 0px 0px round 0px)' }
+    ], { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)' });
+  } catch {}
+  pan = { x: 0, y: 0 }; if (!auto) telaCheia(); empurra('geral'); medir();
   if (!jaViu()) setTimeout(mostrarTutorial, 250);
   Object.assign(v, geral());
   return true;
@@ -265,6 +275,8 @@ function fecharCheioAgora() {
   if (atual) { polys[atual].classList.remove('sel'); atual = null; raiz.classList.remove('focado'); fecharPainel(); }
   sairTelaCheia();
   raiz.classList.remove('cheio'); document.documentElement.classList.remove('trava-rolagem');
+  lugar.style.height = '0px';
+  try { raiz.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); } catch {}
   pan = { x: 0, y: 0 }; medir(); anim = null; Object.assign(v, geral());
 }
 function fecharCheio() { if (passos > 0) history.go(-passos); else fecharCheioAgora(); }
@@ -322,6 +334,7 @@ cenaEl.addEventListener('pointermove', e => {
 cenaEl.addEventListener('pointerleave', () => destacar(null));
 let arrasto = null, arrastou = false;
 cenaEl.addEventListener('pointerdown', e => {
+  if (cheioAtivo() && !document.fullscreenElement && imersivo()) telaCheia();
   if (!cheioAtivo() || atual || e.target.closest('button')) return;
   const g = geral(); arrasto = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, s: g.s }; arrastou = false;
 });
@@ -377,3 +390,14 @@ carregar();
   history.replaceState(null, '', location.pathname + '#presentes');
   carregar();
 })();
+
+/* ---------- entra sozinho ao rolar até a cozinha (celular) ---------- */
+{
+  let armado = true;
+  new IntersectionObserver(([en]) => {
+    if (en.intersectionRatio === 0) { armado = true; return; }
+    if (!armado || cheioAtivo() || !imersivo()) return;
+    if (document.body.classList.contains('travado') || document.getElementById('env')) return; // envelope ainda aberto
+    if (en.intersectionRatio >= .98) { armado = false; entrarCheio(false, true); }
+  }, { threshold: [0, .5, .98, 1] }).observe(raiz);
+}
