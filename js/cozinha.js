@@ -251,8 +251,8 @@ giro?.querySelector('button')?.addEventListener('click', e => { e.stopPropagatio
 let passos = 0;
 const empurra = tipo => { try { history.pushState({ cozinha: tipo }, ''); passos++; } catch {} };
 function medir() { W = cenaEl.clientWidth; H = cenaEl.clientHeight; camEl.style.width = IW + 'px'; camEl.style.height = IH + 'px'; ajustaPontos(); }
-function entrarCheio() {
-  if (cheioAtivo() || !imersivo()) return false;
+function entrarCheio(forcar = false) {
+  if (cheioAtivo() || (!forcar && !imersivo())) return false;
   raiz.classList.add('cheio'); document.documentElement.classList.add('trava-rolagem');
   telaCheiaHorizontal(); empurra('geral'); medir();
   Object.assign(v, geral());
@@ -271,6 +271,7 @@ addEventListener('popstate', () => {
   if (atual && cheioAtivo() && passos >= 1) voltarAgora();
   else if (cheioAtivo()) { passos = 0; fecharCheioAgora(); }
 });
+raiz.querySelector('.abrir-cheio')?.addEventListener('click', e => { e.stopPropagation(); entrarCheio(true); });
 raiz.querySelector('.fechar-cheio')?.addEventListener('click', e => { e.stopPropagation(); fecharCheio(); });
 
 function escolher(id) {
