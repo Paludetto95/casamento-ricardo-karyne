@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricardo e Karyne</title>
+<meta name="claude:search" content="Site de casamento com abertura em envelope verde-oliva lacrado por um selo de cera dourado com monograma, que se abre ao toque. Mostra o convite, a contagem regressiva, data, horário e local com botões de rota, e uma área de presentes em forma de armário planejado. Visual de cetim creme, folhagem em aquarela e detalhes dourados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--creme:#F7F1E7;--cetim:#EEE3D1;--ink:#2C2B23;--suave:#5E5A4B;--verde:#56604A;--verde2:#434C39;--ouro:#9C7A3C;--ouro2:#CDAE70;--vidro:rgba(255,252,246,.58)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--creme);color:var(--ink);font:18px/1.6 "EB Garamond",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0;color:var(--ink)}
+img{max-width:100%;display:block}
+a{color:var(--ouro)}
+.script{font-family:"Pinyon Script",cursive;font-weight:400}
+.band{padding-block:clamp(56px,9vw,110px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin-inline:auto}
+.glass{background:var(--vidro);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);border:1px solid rgba(255,255,255,.75);border-radius:28px;box-shadow:0 18px 50px rgba(80,64,36,.12),inset 0 1px 0 rgba(255,255,255,.8)}
+.orn{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ouro)}
+.orn::before,.orn::after{content:"";width:64px;height:1px;background:currentColor;opacity:.7}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;background:var(--verde);color:#F7F1E7;text-decoration:none;font:500 16px "EB Garamond",serif;letter-spacing:.02em;border:0;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--verde2)}
+.btn.claro{background:transparent;color:var(--verde);border:1px solid var(--verde)}
+.btn.claro:hover{background:rgba(86,96,74,.08)}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ABERTURA: envelope -->
+<style>
+#env{position:fixed;inset:0;z-index:50;overflow:hidden;background:#cfc7b8}
+#env .desfoque{position:absolute;inset:-40px;background:url(img/env/fechado.webp) center/cover;filter:blur(30px) brightness(.85);transform:scale(1.1);transition:opacity 1.2s ease}
+#camera{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#palco{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh*.5625));aspect-ratio:756/1344;transform:translate(-50%,-50%);perspective:1500px;perspective-origin:50% 10%}
+@media (min-aspect-ratio:3/4){#palco{width:auto;height:100vh}}
+#palco>*{position:absolute}
+#palco .base{inset:0;width:100%;height:100%}
+#palco .linho{left:0;width:100%;top:-300%;height:300%;background:url(img/env/linho.webp) center bottom/100% auto repeat-y}
+#palco .aba{left:0;top:0;width:100%;height:53.571%;transform-origin:50% 19.72%;transform-style:preserve-3d;z-index:3;transition:transform 1.6s cubic-bezier(.55,.05,.3,1)}
+#palco .aba>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#palco .aba img{width:100%;height:100%;display:block}
+#palco .aba .frente{filter:drop-shadow(0 6px 6px rgba(20,24,14,.35))}
+#palco .aba .frente::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(10,12,6,.5));-webkit-mask:url(img/env/aba.webp) center/100% 100%;mask:url(img/env/aba.webp) center/100% 100%;opacity:0;transition:opacity 1s ease .3s}
+#palco .aba .verso{transform:rotateX(180deg)}
+#palco .aba .verso img{transform:scaleY(-1);filter:brightness(1.18) saturate(.85)}
+#palco .boca{left:0;width:100%;top:-300%;height:400%;z-index:4;pointer-events:none;clip-path:inset(0 0 22.359% 0);-webkit-clip-path:inset(0 0 22.359% 0)}
+#env.zoom .boca{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);transition:clip-path 1.1s cubic-bezier(.5,0,.3,1),-webkit-clip-path 1.1s cubic-bezier(.5,0,.3,1)}
+#palco .miniatura{left:0;top:0;position:absolute;transform-origin:0 0;overflow:hidden;border-radius:22px;background:var(--cetim);box-shadow:0 18px 40px rgba(20,24,14,.35);transition:transform 1.6s cubic-bezier(.45,0,.2,1)}
+#palco .miniatura::after{content:"";position:absolute;inset:0;z-index:60;background:linear-gradient(0deg,rgba(14,18,10,.55),rgba(14,18,10,0) 60%);transition:opacity 1.4s ease;pointer-events:none}
+#palco .cord{z-index:6;transition:transform 1.1s cubic-bezier(.55,0,.2,1) .25s,opacity .45s ease .9s}
+#palco .c-t{left:46.296%;top:9.524%;width:7.937%}
+#palco .c-b{left:45.767%;top:60.193%;width:8.73%}
+#palco .c-l{left:2.381%;top:47.47%;width:30.423%}
+#palco .c-r{left:67.593%;top:47.619%;width:28.704%}
+#selo{left:32.672%;top:40.551%;width:34.788%;height:19.568%;z-index:7;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;transition:transform .75s cubic-bezier(.4,0,.2,1),opacity .5s ease .3s;filter:drop-shadow(0 8px 10px rgba(15,18,10,.4))}
+#selo img{width:100%;height:100%;display:block;pointer-events:none}
+#selo::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:2px solid rgba(240,222,170,.8);animation:pulso 2.4s ease-out infinite;pointer-events:none}
+@keyframes pulso{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+#selo:hover{transform:scale(1.04)}
+#palco .brilho{inset:0;z-index:8;pointer-events:none;overflow:hidden}
+#palco .brilho::before{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(115deg,transparent 40%,rgba(255,248,226,.14) 50%,transparent 60%);animation:luz 7s ease-in-out infinite alternate}
+@keyframes luz{from{transform:translateX(-18%)}to{transform:translateX(18%)}}
+#env .dica{position:absolute;left:50%;bottom:max(5vh,24px);transform:translateX(-50%);z-index:9;padding:10px 24px 12px;border-radius:999px;background:rgba(52,60,42,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(228,207,159,.45);color:#F4EAD2;text-align:center;white-space:nowrap;font:italic 19px "Cormorant Garamond",serif;letter-spacing:.05em;transition:opacity .4s}
+#env .dica span{display:block;font:14px "EB Garamond",serif;font-style:normal;opacity:.85}
+#env.f1{pointer-events:none}
+#env.f1 .dica,#env.f1 .brilho{opacity:0}
+#env.f1 #selo{transform:translateY(-14%) scale(1.25) rotate(-12deg);opacity:0}
+#env.f1 #selo::after{animation:none;opacity:0}
+#env.f1 .c-t{transform:translateY(-104%)}
+#env.f1 .c-b{transform:translateY(104%)}
+#env.f1 .c-l{transform:translateX(-104%)}
+#env.f1 .c-r{transform:translateX(104%)}
+#env.f1 .cord{opacity:0}
+#env.f2 .aba{transform:rotateX(-178deg)}
+#env.f2 .aba .frente::after{opacity:1}
+#env.sobe .miniatura::after{opacity:0}
+#env.sobe .miniatura{transition:transform 2s cubic-bezier(.42,0,.25,1)}
+#env.zoom .miniatura{border-radius:0;box-shadow:none;transition:transform 1.6s cubic-bezier(.45,0,.2,1),border-radius 1.6s ease,box-shadow 1s ease}
+#env.recua #camera{transition:transform 1.7s cubic-bezier(.45,0,.25,1)}
+#env.sobe #camera{transition:transform 2s cubic-bezier(.42,0,.25,1)}
+#env.zoom #camera{transition:transform 1.9s cubic-bezier(.62,0,.22,1)}
+#env.zoom .desfoque{opacity:0}
+body.travado{overflow:hidden}
+body.travado nav{opacity:0}
+@media (prefers-reduced-motion:reduce){#selo::after,#palco .brilho::before{animation:none}}
+</style>
+<div id="env" role="dialog" aria-label="Convite fechado. Toque no selo para abrir.">
+  <div class="desfoque" aria-hidden="true"></div>
+  <div id="camera">
+  <div id="palco">
+    <div class="linho" aria-hidden="true"></div>
+    <img class="base" src="img/env/base.webp" alt="" aria-hidden="true">
+    <div class="aba" aria-hidden="true">
+      <div class="frente"><img src="img/env/aba.webp" alt=""></div>
+      <div class="verso"><img src="img/env/aba-verso.webp" alt=""></div>
+    </div>
+    <div class="boca" aria-hidden="true"><div class="miniatura"></div></div>
+    <img class="cord c-t" src="img/env/cordao-top.webp" alt="">
+    <img class="cord c-b" src="img/env/cordao-bottom.webp" alt="">
+    <img class="cord c-l" src="img/env/cordao-left.webp" alt="">
+    <img class="cord c-r" src="img/env/cordao-right.webp" alt="">
+    <button id="selo" aria-label="Abrir o convite"><img src="img/env/selo.webp" alt=""></button>
+    <div class="brilho" aria-hidden="true"></div>
+  </div>
+  </div>
+  <div class="dica">Toque no selo<span>para abrir o convite</span></div>
+</div>
+
+<!-- MENU -->
+<style>
+nav{position:fixed;left:0;right:0;top:0;z-index:20;transition:opacity .8s ease;background:rgba(247,241,231,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(156,122,60,.18)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px max(5vw,16px);max-width:none}
+nav .marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:500 20px "Cormorant Garamond",serif;flex:none}
+nav .marca img{height:38px;width:auto}
+nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav .links a{flex:none;color:var(--suave);text-decoration:none;padding:12px 12px;font-size:16px;border-radius:999px}
+nav .links a:hover{color:var(--ink);background:rgba(156,122,60,.08)}
+@media(max-width:560px){nav .marca span{display:none}}
+</style>
+<nav aria-label="Seções">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><img src="img/rk.png" alt="Monograma RK"><span>Ricardo &amp; Karyne</span></a>
+    <div class="links">
+      <a href="#convite">Convite</a><a href="#presentes">Presentes</a><a href="#quando">Quando e onde</a>
+    </div>
+  </div>
+</nav>
+
+<!-- INÍCIO -->
+<style>
+#inicio{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;overflow:hidden;background:var(--cetim)}
+#inicio .fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+#inicio::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,rgba(250,245,236,.75),rgba(250,245,236,.2))}
+#inicio .ramo{position:absolute;z-index:1;pointer-events:none}
+#inicio .r1{top:-40px;right:-60px;width:min(46vw,380px);transform:rotate(222deg)}
+#inicio .r2{bottom:-60px;left:-50px;width:min(48vw,400px);transform:rotate(40deg)}
+#inicio .r3{bottom:10px;left:4vw;width:min(20vw,160px);transform:rotate(-8deg)}
+#inicio .centro{position:relative;z-index:2;padding:84px max(5vw,16px) 32px;max-width:760px}
+#inicio .mono{height:clamp(100px,14vw,140px);width:auto;margin:0 auto 22px}
+#inicio .pre{font-size:17px;color:var(--suave);margin:0 0 14px;letter-spacing:.04em}
+#inicio h1{font-size:clamp(40px,7vw,70px);letter-spacing:.06em;font-weight:500}
+#inicio h1 .script{display:block;color:var(--ouro);font-size:.62em;letter-spacing:0;margin:.08em 0}
+#inicio .data{margin:22px 0 0;font:500 clamp(20px,3vw,26px) "Cormorant Garamond",serif;letter-spacing:.22em;color:var(--ink)}
+#inicio .data small{display:block;font:16px "EB Garamond",serif;letter-spacing:.06em;color:var(--suave);margin-top:4px}
+#conta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:460px;margin:30px auto 0;padding:14px}
+#conta div{text-align:center}
+#conta b{display:block;font:500 clamp(30px,6vw,42px)/1 "Cormorant Garamond",serif;color:var(--verde2)}
+#conta span{font-size:14px;color:var(--suave)}
+</style>
+<header id="inicio">
+  <img class="fundo" src="img/cetim.jpg" alt="">
+  <img class="ramo r1" src="img/folhas.webp" alt="">
+  <img class="ramo r2" src="img/folhas.webp" alt="">
+  <img class="ramo r3" src="img/eucalipto.webp" alt="">
+  <div class="centro">
+    <img class="mono" src="img/rk.png" alt="Monograma RK">
+    <p class="pre">Com o coração grato, convidamos você para o nosso casamento</p>
+    <h1>RICARDO<span class="script">&amp;</span>KARYNE</h1>
+    <p class="data">09 · 01 · 2027<small>Sábado, às 13h</small></p>
+    <div id="conta" class="glass" aria-live="polite">
+      <div><b id="c-d">–</b><span>dias</span></div>
+      <div><b id="c-h">–</b><span>horas</span></div>
+      <div><b id="c-m">–</b><span>min</span></div>
+      <div><b id="c-s">–</b><span>seg</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- CONVITE -->
+<style>
+#convite{background:linear-gradient(180deg,var(--cetim),var(--creme))}
+#convite .glass{max-width:780px;margin:0 auto;padding:clamp(32px,6vw,64px) clamp(22px,6vw,72px);text-align:center}
+#convite .abre{font-size:clamp(20px,2.6vw,24px);line-height:1.6;margin:0}
+#convite blockquote{margin:30px 0 0;font:italic 500 clamp(26px,3.6vw,34px)/1.3 "Cormorant Garamond",serif;color:var(--verde2)}
+#convite cite{display:block;margin-top:10px;font:normal 15px "EB Garamond",serif;letter-spacing:.24em;color:var(--ouro)}
+#convite .orn{margin:30px 0}
+#convite .fecha{margin:0;font-size:19px;color:var(--suave)}
+</style>
+<section id="convite" class="band">
+  <div class="glass">
+    <p class="abre">O amor de Deus, forte e poderoso, não ficou apenas no céu: ganhou rosto, ganhou lar, ganhou nome. Hoje, nós o chamamos de família.</p>
+    <blockquote>“O cordão de três dobras não se rompe com facilidade.”<cite>ECLESIASTES 4:12</cite></blockquote>
+    <div class="orn" aria-hidden="true">♥</div>
+    <p class="fecha">Com o coração grato, convidamos você para celebrar conosco o início desta nova etapa.</p>
+  </div>
+</section>
+
+<!-- PRESENTES -->
+<style>
+#presentes{background:var(--creme)}
+#presentes .cab{text-align:center;max-width:720px;margin:0 auto 34px}
+#presentes h2{font-size:clamp(36px,5vw,52px)}
+#presentes .intro{font-size:19px;color:var(--suave);margin:14px 0 0}
+#cozinha{position:relative;max-width:min(100%,calc((100svh - 130px) * 1.3347));margin-inline:auto;border-radius:28px;overflow:hidden;background:#EFE8DC;box-shadow:0 30px 60px -30px rgba(44,43,35,.45);border:1px solid rgba(156,122,60,.25)}
+#cozinha .cena{position:relative;width:100%;aspect-ratio:1599/1198;overflow:hidden;background:#E9E1D3;perspective:1400px;user-select:none;-webkit-user-select:none}
+#cozinha .camera{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#cozinha .camera img{display:block;width:100%;height:100%;pointer-events:none}
+#cozinha svg.areas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#cozinha .sombra{fill:rgba(18,16,10,.5);opacity:0;transition:opacity .9s ease;pointer-events:none}
+#cozinha.focado .sombra{opacity:1}
+#cozinha .area{fill:rgba(255,240,205,0);stroke:rgba(225,196,130,0);stroke-width:3;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .3s,stroke .3s}
+#cozinha .area.hover{fill:rgba(255,240,205,.16);stroke:rgba(225,196,130,.95);filter:drop-shadow(0 0 8px rgba(255,224,160,.9))}
+#cozinha .area.sel{fill:rgba(255,244,215,.05);stroke:rgba(232,205,140,.9);filter:drop-shadow(0 0 10px rgba(255,224,160,.8))}
+#cozinha .pt{cursor:pointer;transition:opacity .4s}
+#cozinha .pt .miolo{fill:#D7B66F;stroke:rgba(255,250,236,.9);stroke-width:4;vector-effect:non-scaling-stroke}
+#cozinha .pt .anel{fill:none;stroke:rgba(225,196,130,.95);stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:pulso 2.4s ease-out infinite}
+#cozinha .pt.feito .miolo{fill:var(--verde)}
+#cozinha .pt.feito .anel{display:none}
+#cozinha.focado .pt{opacity:0;pointer-events:none}
+@keyframes pulso{from{transform:scale(.45);opacity:1}to{transform:scale(1.25);opacity:0}}
+#cozinha .etiqueta{position:absolute;left:0;top:0;pointer-events:none;background:rgba(255,252,246,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(156,122,60,.35);border-radius:14px;padding:8px 14px;opacity:0;transition:opacity .2s;white-space:nowrap}
+#cozinha .etiqueta.on{opacity:1}
+#cozinha .etiqueta b{display:block;font-weight:500;font-size:16px}
+#cozinha .etiqueta span{color:var(--ouro);font:500 18px "Cormorant Garamond",serif}
+#cozinha .guia{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,252,246,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:8px 18px;font-size:15px;color:var(--suave);pointer-events:none;transition:opacity .4s;white-space:nowrap}
+#cozinha.focado .guia{opacity:0}
+#cozinha .painel{position:absolute;right:18px;top:18px;bottom:18px;width:min(360px,42%);background:rgba(255,252,246,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(156,122,60,.3);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px;overflow:auto;transform:translateX(30px);opacity:0;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .4s}
+#cozinha .painel.on{transform:none;opacity:1}
+#cozinha .painel:focus{outline:none}
+#cozinha [hidden]{display:none!important}
+#cozinha .painel .voltar{align-self:flex-start;background:none;border:0;padding:8px 0;color:var(--verde);font:500 16px "EB Garamond",serif;cursor:pointer;min-height:44px}
+#cozinha .painel .rot{margin:6px 0 0;font-size:14px;letter-spacing:.08em;color:var(--ouro)}
+#cozinha .painel h3{margin:0;font:500 clamp(28px,3vw,34px)/1.1 "Cormorant Garamond",serif;color:var(--verde2)}
+#cozinha .painel .desc{margin:0;color:var(--suave);font-size:17px}
+#cozinha .painel .valor{margin:4px 0;font:500 40px/1 "Cormorant Garamond",serif;color:var(--ink)}
+#cozinha .painel .btn{width:100%}
+#cozinha .painel .btn[aria-disabled=true]{opacity:.55;cursor:default}
+#cozinha .painel .cotas{display:flex;flex-wrap:wrap;gap:6px}
+#cozinha .painel .cotas i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ouro2);background:transparent}
+#cozinha .painel .cotas i.tomada{background:var(--verde);border-color:var(--verde)}
+#cozinha .painel .resta{margin:0;font-size:15px;color:var(--suave)}
+#cozinha .painel .form{display:grid;gap:12px;margin-top:4px}
+#cozinha .painel label{display:grid;gap:4px;font-size:15px;color:var(--suave)}
+#cozinha .painel label small{font-size:13px}
+#cozinha .painel input,#cozinha .painel textarea{font:17px "EB Garamond",serif;color:var(--ink);background:#fff;border:1px solid rgba(156,122,60,.35);border-radius:12px;padding:10px 12px;resize:vertical}
+#cozinha .painel input:focus,#cozinha .painel textarea:focus{outline:2px solid var(--ouro2);border-color:transparent}
+#cozinha .painel .qtd{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--suave)}
+#cozinha .painel .step{display:flex;align-items:center;border:1px solid rgba(156,122,60,.35);border-radius:999px;background:#fff}
+#cozinha .painel .step button{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--verde);cursor:pointer}
+#cozinha .painel .step button:disabled{opacity:.3;cursor:default}
+#cozinha .painel .step output{min-width:28px;text-align:center;font:500 22px "Cormorant Garamond",serif}
+#cozinha .painel .erro{margin:0;color:#9b3b2a;font-size:15px}
+#cozinha .painel .obrigado{margin:0;font:500 22px/1.3 "Cormorant Garamond",serif;color:var(--verde2)}
+#cozinha .painel .ok{display:grid;gap:10px}
+#cozinha .painel .aviso-demo{margin:0;font-size:13px;color:var(--suave);opacity:.8}
+#cozinha .painel .nota{margin:0;font-size:15px;color:var(--suave)}
+@media (max-aspect-ratio:1/1){
+  #cozinha .painel{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:58%;transform:translateY(30px);padding:18px 20px}
+  #cozinha .painel .valor{font-size:34px}
+}
+#cozinha .pt .toque{fill:transparent}
+html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
+#cozinha.cheio{position:fixed;inset:0;z-index:300;border-radius:0;border:0;display:flex;flex-direction:column;background:var(--creme);animation:cheioEntra .35s ease}
+@keyframes cheioEntra{from{opacity:0}to{opacity:1}}
+#cozinha.cheio .cena{flex:none;height:44svh;min-height:0;aspect-ratio:auto}
+#cozinha.cheio .painel{position:relative;inset:auto;left:auto;right:auto;bottom:auto;top:auto;flex:1;width:auto;max-height:none;margin-top:-22px;border-radius:22px 22px 0 0;border-width:1px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));background:var(--creme);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 -10px 30px rgba(44,43,35,.18);transform:translateY(40px);overscroll-behavior:contain}
+#cozinha.cheio .painel.on{transform:none}
+#cozinha.cheio .painel::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:rgba(94,90,75,.25);margin:-4px auto 4px}
+#cozinha.cheio .painel .voltar{position:sticky;top:-16px;z-index:2;background:var(--creme);width:calc(100% + 40px);margin:0 -20px;padding:8px 20px;text-align:left}
+#cozinha.cheio .painel h3{font-size:30px}
+#cozinha.cheio .painel .valor{font-size:36px;margin:0}
+#cozinha.cheio .painel .btn{min-height:52px;font-size:17px}
+#cozinha.cheio .painel .step button{width:52px;height:52px}
+#presentes .rodape{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;align-items:end;margin-top:28px}
+#presentes .prog{margin:0 0 8px;height:10px;border-radius:99px;background:rgba(156,122,60,.15);overflow:hidden}
+#presentes .prog div{height:100%;width:0;background:linear-gradient(90deg,var(--ouro),var(--ouro2));transition:width 1s}
+#presentes .meta{font-size:15px;color:var(--suave);margin:0}
+#lista-modulos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:24px}
+#lista-modulos .mod{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:rgba(255,252,246,.7);border:1px solid rgba(156,122,60,.25);border-radius:16px;padding:12px 16px;font:16px "EB Garamond",serif;color:var(--ink);cursor:pointer;min-height:52px;transition:border-color .2s,background .2s}
+#lista-modulos .mod:hover{border-color:var(--ouro);background:#fff}
+#lista-modulos .mod small{display:block;font-size:14px;color:var(--suave)}
+#lista-modulos .mod b{font:500 19px "Cormorant Garamond",serif;color:var(--ouro);flex:none}
+#lista-modulos .mod.feito b{color:var(--verde)}
+@media (max-width:760px){
+  #presentes .cab{margin-bottom:22px}
+  #presentes .intro{font-size:17px}
+  #cozinha{max-width:none;border-radius:18px;margin-inline:calc(-1 * max(5vw,16px) + 8px)}
+  #cozinha .guia{font-size:13px;bottom:auto;top:8px;padding:5px 12px}
+  #lista-modulos{grid-template-columns:1fr 1fr;gap:8px}
+  #lista-modulos .mod{flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:10px 12px;gap:2px;font-size:15px}
+  #lista-modulos .mod b{font-size:18px}
+}
+</style>
+<script type="application/json" id="lista-presentes">
+{
+ "cota": 250,
+ "linkCota": "",
+ "pix": {
+  "chave": "",
+  "nome": "Ricardo e Karyne"
+ },
+ "presentes": [
+  {
+   "id": "aereo-geladeira",
+   "nome": "Armário sobre a geladeira",
+   "descricao": "Maleiro grande com porta basculante almofadada e puxador dourado.",
+   "valor": 750,
+   "link": ""
+  },
+  {
+   "id": "cristaleira",
+   "nome": "Cristaleira",
+   "descricao": "Duas portas de vidro com iluminação interna para louças e taças.",
+   "valor": 1250,
+   "link": ""
+  },
+  {
+   "id": "aereo-simples",
+   "nome": "Aéreo de uma porta",
+   "descricao": "Armário alto com prateleira interna, ao lado da cristaleira.",
+   "valor": 500,
+   "link": ""
+  },
+  {
+   "id": "nicho-micro",
+   "nome": "Nicho do micro-ondas",
+   "descricao": "Nicho sob medida para o micro-ondas, com porta basculante em cima.",
+   "valor": 750,
+   "link": ""
+  },
+  {
+   "id": "aereo-coifa",
+   "nome": "Aéreo da coifa",
+   "descricao": "Armário de duas portas sobre o cooktop, com espaço para a coifa.",
+   "valor": 750,
+   "link": ""
+  },
+  {
+   "id": "aereo-final",
+   "nome": "Aéreo de duas portas",
+   "descricao": "Último armário alto da parede, perto da janela.",
+   "valor": 750,
+   "link": ""
+  },
+  {
+   "id": "balcao-pia",
+   "nome": "Balcão da pia",
+   "descricao": "Gabinete de duas portas embaixo da cuba.",
+   "valor": 1000,
+   "link": ""
+  },
+  {
+   "id": "gaveteiro",
+   "nome": "Gaveteiro",
+   "descricao": "Três gavetas com corrediças suaves para talheres e panos.",
+   "valor": 1000,
+   "link": ""
+  },
+  {
+   "id": "torre-forno",
+   "nome": "Torre do forno",
+   "descricao": "Módulo para o forno embutido, com gaveta embaixo.",
+   "valor": 1000,
+   "link": ""
+  },
+  {
+   "id": "balcao-estreito",
+   "nome": "Balcão estreito",
+   "descricao": "Porta estreita para assadeiras e tábuas, ao lado do forno.",
+   "valor": 250,
+   "link": ""
+  },
+  {
+   "id": "balcao-final",
+   "nome": "Balcão do canto",
+   "descricao": "Gabinete de uma porta ao lado da máquina de lavar.",
+   "valor": 500,
+   "link": ""
+  },
+  {
+   "id": "tampo",
+   "nome": "Tampo de madeira",
+   "descricao": "Bancada de madeira que une todos os balcões de ponta a ponta.",
+   "valor": 1500,
+   "link": ""
+  }
+ ]
+}
+</script>
+<section id="presentes" class="band">
+  <div class="wrap">
+    <div class="cab">
+      <h2>Nossa cozinha dos sonhos</h2>
+      <p class="intro">Em vez de uma lista comum, vamos montar juntos a cozinha da nossa casa. Escolha um módulo, veja o valor e nos presenteie com ele pelo link de pagamento ou Pix.</p>
+    </div>
+    <div id="cozinha">
+      <div class="cena">
+        <div class="camera">
+          <img src="img/cozinha.webp" alt="Cozinha planejada com armários brancos, puxadores dourados e bancada de madeira" width="1599" height="1198" draggable="false">
+          <svg class="areas" aria-hidden="true"></svg>
+        </div>
+        <div class="etiqueta" aria-hidden="true"></div>
+        <p class="guia">Toque em um módulo para escolher</p>
+      </div>
+      <div class="painel" hidden tabindex="-1" role="dialog" aria-label="Detalhes do presente">
+        <button type="button" class="voltar">← Voltar para a cozinha</button>
+        <p class="rot">Módulo da cozinha</p>
+        <h3></h3>
+        <p class="desc"></p>
+        <p class="valor"></p>
+        <div class="cotas" aria-hidden="true"></div>
+        <p class="resta"></p>
+        <form class="form" novalidate>
+          <div class="qtd"><span>Quantas cotas?</span><div class="step"><button type="button" class="menos" aria-label="Menos uma cota">−</button><output>1</output><button type="button" class="mais" aria-label="Mais uma cota">+</button></div></div>
+          <label>Seu nome<input name="nome" autocomplete="name" required maxlength="80" placeholder="Como quer aparecer na nossa lista"></label>
+          <label>Recado para os noivos <small>(opcional)</small><textarea name="recado" rows="2" maxlength="300"></textarea></label>
+          <p class="erro" hidden></p>
+          <button class="btn confirmar" type="submit">Confirmar presente</button>
+        </form>
+        <div class="ok" hidden>
+          <p class="obrigado"></p>
+          <a class="btn pagar" target="_blank" rel="noopener"></a>
+          <button type="button" class="btn claro pix" hidden>Copiar chave Pix</button>
+          <p class="nota"></p>
+        </div>
+        <p class="aviso-demo" hidden>Modo de demonstração: os presentes ficam salvos só neste navegador até o site ir para a Vercel.</p>
+      </div>
+    </div>
+    <div class="rodape">
+      <div>
+        <div class="prog" role="progressbar" aria-label="Cozinha presenteada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+        <p class="meta"></p>
+      </div>
+    </div>
+    <div id="lista-modulos"></div>
+  </div>
+</section>
+<script src="js/cozinha.js" defer></script>
+
+<!-- QUANDO E ONDE -->
+<style>
+#quando{background:var(--verde);color:#F4EDDF;position:relative;overflow:hidden}
+#quando h2{color:#F7F1E7;font-size:clamp(36px,5vw,52px);text-align:center}
+#quando .sub{text-align:center;margin:10px 0 40px;color:#DCD2BC}
+#quando .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+#quando .card{background:rgba(255,255,255,.08);border:1px solid rgba(228,207,159,.45);border-radius:28px;padding:clamp(26px,4vw,40px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#quando .rot{font-size:15px;color:var(--ouro2);letter-spacing:.08em;margin:0 0 10px}
+#quando .grande{font:500 clamp(34px,5vw,46px)/1.05 "Cormorant Garamond",serif;color:#F7F1E7;margin:0}
+#quando .linha{margin:8px 0 22px;font-size:19px;color:#E8DFCB}
+#quando .local{font-size:clamp(44px,6vw,58px);line-height:1;color:#E9D3A0;margin:0}
+#quando .acoes{display:flex;flex-wrap:wrap;gap:10px}
+#quando .btn{background:#F2E8D3;color:var(--verde2)}
+#quando .btn:hover{background:#fff}
+#quando .btn.claro{background:transparent;color:#F2E8D3;border-color:rgba(242,232,211,.6)}
+#quando .pino{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+#quando .pino svg{flex:none}
+#quando .folha{position:absolute;right:-80px;bottom:-90px;width:340px;filter:brightness(0) invert(1);opacity:.12;transform:rotate(30deg);pointer-events:none}
+</style>
+<section id="quando" class="band">
+  <img class="folha" src="img/folhas.webp" alt="">
+  <div class="wrap">
+    <h2>Quando e onde</h2>
+    <p class="sub">Esperamos por você para celebrar esse dia</p>
+    <div class="grade">
+      <div class="card">
+        <p class="rot">Data e horário</p>
+        <p class="grande">Sábado, 9 de janeiro de 2027</p>
+        <p class="linha">Início às 13h</p>
+        <div class="acoes">
+          <a class="btn" id="agenda" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Casamento%20Ricardo%20%26%20Karyne&amp;dates=20270109T130000/20270109T130000&amp;ctz=America/Sao_Paulo&amp;location=Churrasqueira%20-%20Av.%20Marcondes%20de%20Brito%2C%20378" target="_blank" rel="noopener">Salvar na agenda</a>
+        </div>
+      </div>
+      <div class="card">
+        <p class="rot">Local</p>
+        <div class="pino">
+          <svg width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C20 51 38 31 38 19A18 18 0 0 0 2 19C2 31 20 51 20 51Z" fill="#E9D3A0"/><circle cx="20" cy="19" r="7" fill="#56604A"/></svg>
+          <p class="local script">Churrasqueira</p>
+        </div>
+        <p class="linha">Av. Marcondes de Brito, 378</p>
+        <div class="acoes">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Av.%20Marcondes%20de%20Brito%2C%20378" target="_blank" rel="noopener">Abrir no Google Maps</a>
+          <a class="btn claro" href="https://waze.com/ul?q=Av.%20Marcondes%20de%20Brito%2C%20378&amp;navigate=yes" target="_blank" rel="noopener">Ir com Waze</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- RODAPÉ -->
+<style>
+footer{background:var(--verde2);color:#E6DCC6;text-align:center;padding:56px 16px 64px}
+footer img{height:110px;width:auto;margin:0 auto 14px}
+footer p{margin:0;font:500 22px "Cormorant Garamond",serif;letter-spacing:.12em;color:#F2E8D3}
+footer small{display:block;margin-top:6px;font-size:15px;color:#C9BFA8}
+</style>
+<footer>
+  <img src="img/rk.png" alt="Monograma RK">
+  <p>RICARDO &amp; KARYNE</p>
+  <small>09 · 01 · 2027 · Churrasqueira</small>
+</footer>
+
+<script>
+{
+  const env=document.getElementById('env'),selo=document.getElementById('selo');
+  const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const camera=document.getElementById('camera'),palco=document.getElementById('palco'),mini=palco.querySelector('.miniatura');
+  let geo=null;
+  const montar=()=>{
+    const P=palco.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,ph=palco.offsetHeight,pw=palco.offsetWidth;
+    const w=pw*.84,sc=w/vw,h=vh*sc,x=pw*.504-w/2,boca=ph*.10565;
+    const sobe=h*.9,y0=boca+6,y1=boca-sobe;
+    geo={P,w,h,x,y1,sc,pw,ph};
+    mini.style.width=vw+'px';mini.style.height=vh+'px';
+    mini.style.transform=`translate(${x}px,${y0+3*ph}px) scale(${sc})`;
+  };
+  if(!mini.firstChild){mini.appendChild(document.getElementById('inicio').cloneNode(true))}
+  montar();addEventListener('resize',()=>{if(!env.classList.contains('f1'))montar()});
+  const subir=()=>{
+    const vw=innerWidth,vh=innerHeight,s=.9;
+    env.classList.add('sobe');
+    mini.style.transform=`translate(${geo.x}px,${geo.y1+3*geo.ph}px) scale(${geo.sc})`;
+    // a câmera acompanha: mantém o centro do convite no centro da tela
+    const cx=geo.P.left+geo.x+geo.w/2,cy=geo.P.top+geo.y1+geo.h/2;
+    camera.style.transform=`translate(${vw/2-s*cx}px,${vh*.5-s*cy}px) scale(${s})`;
+  };
+  const recuar=()=>{
+    const vw=innerWidth,vh=innerHeight,s=.86,folga=Math.max(0,vh*.05-s*(geo.P.top+geo.y1));
+    env.classList.add('recua');
+    camera.style.transform=`translate(${vw*(1-s)/2}px,${Math.min(folga,vh*.42)}px) scale(${s})`;
+  };
+  const zoom=()=>{
+    const P=geo.P,k=innerWidth/geo.w;
+    const L=P.left+geo.x,T=P.top+geo.y1;
+    env.classList.add('zoom');
+    camera.style.transform=`translate(${-L*k}px,${-T*k}px) scale(${k})`;
+  };
+  const fechar=()=>{document.body.classList.remove('travado');env.remove()};
+  const abrir=()=>{
+    if(env.classList.contains('f1'))return;
+    scrollTo(0,0);
+    if(reduz){fechar();return}
+    env.classList.add('f1');
+    setTimeout(()=>{env.classList.add('f2');recuar()},900);
+    setTimeout(subir,1900);
+    setTimeout(zoom,3650);
+    setTimeout(fechar,5700);
+  };
+  env.addEventListener('click',abrir);
+  env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir()}});
+
+  const alvo=new Date('2027-01-09T13:00:00-03:00').getTime();
+  const el=k=>({set textContent(v){document.querySelectorAll('#c-'+k).forEach(e=>e.textContent=v)}});
+  const tique=()=>{
+    let s=Math.max(0,Math.floor((alvo-Date.now())/1000));
+    const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
+    el('d').textContent=d;el('h').textContent=String(h).padStart(2,'0');el('m').textContent=String(m).padStart(2,'0');el('s').textContent=String(s).padStart(2,'0');
+  };
+  tique();setInterval(tique,1000);
+}
+</script>
+</body>
+</html>
