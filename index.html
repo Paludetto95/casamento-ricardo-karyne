@@ -189,16 +189,23 @@ nav .links a:hover{color:var(--ink);background:rgba(156,122,60,.08)}
     <blockquote>“O cordão de três dobras não se rompe com facilidade.”<cite>ECLESIASTES 4:12</cite></blockquote>
     <div class="orn" aria-hidden="true">♥</div>
     <p class="fecha">Com o coração grato, convidamos você para celebrar conosco o início desta nova etapa.</p>
-    <div class="traje"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a1.6 1.6 0 1 0-1.6-1.6M12 5.5v1.2L3.2 13.4a1.2 1.2 0 0 0 .7 2.1h16.2a1.2 1.2 0 0 0 .7-2.1L12 6.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><span>Traje</span><b>Casual</b><small>exceto branco</small></div></div>
+    <div class="traje">
+      <p class="rotulo">Traje</p>
+      <p class="tipo">Casual</p>
+      <p class="obs">exceto branco</p>
+    </div>
   </div>
 </section>
 
 <!-- PRESENTES -->
 <style>
-#convite .traje{display:inline-flex;align-items:center;gap:14px;margin:26px auto 0;padding:12px 22px;border:1px solid rgba(156,122,60,.4);border-radius:999px;background:rgba(255,252,246,.6);color:var(--ouro);text-align:left}
-#convite .traje span{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--suave)}
-#convite .traje b{font:500 24px/1.1 "Cormorant Garamond",serif;color:var(--verde2)}
-#convite .traje small{display:block;font-size:15px;color:var(--suave)}
+#convite .traje{margin:30px auto 0;max-width:300px;text-align:center}
+#convite .traje p{margin:0}
+#convite .traje .rotulo{display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--ouro);padding-left:.3em}
+#convite .traje .rotulo::before,#convite .traje .rotulo::after{content:"";flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(156,122,60,.6))}
+#convite .traje .rotulo::after{background:linear-gradient(90deg,rgba(156,122,60,.6),transparent)}
+#convite .traje .tipo{margin-top:6px;font:500 clamp(30px,6vw,38px)/1.1 "Cormorant Garamond",serif;color:var(--verde2)}
+#convite .traje .obs{margin-top:2px;font:italic 400 18px "Cormorant Garamond",serif;color:var(--suave)}
 #presentes{background:var(--creme)}
 #presentes .cab{text-align:center;max-width:820px;margin:0 auto 34px}
 #presentes .selo-lista{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 18px;border-radius:999px;background:var(--verde);color:#F7F1E7;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
