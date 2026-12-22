@@ -176,14 +176,16 @@ let anim = null, t0Pan = performance.now();
 const imersivo = () => matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 520px) and (pointer: coarse)').matches;
 const movel = () => W / H < 1 && !raiz.classList.contains('cheio');
 const cheioAtivo = () => raiz.classList.contains('cheio');
-const sMin = () => cheioAtivo() ? Math.min(W / IW, H / IH) : Math.max(W / IW, H / IH);
+const sMin = () => Math.max(W / IW, H / IH);
+let pan = { x: 0, y: 0 }; // arrasto com o dedo na tela cheia
 const prende = (x, y, s) => ({
   x: IW * s <= W ? (W - IW * s) / 2 : Math.min(0, Math.max(W - IW * s, x)),
   y: IH * s <= H ? (H - IH * s) / 2 : Math.min(0, Math.max(H - IH * s, y))
 });
 function geral() {
   const s = sMin();
-  return { s, x: (W - IW * s) / 2, y: (H - IH * s) / 2, r: 0 };
+  const p = prende((W - IW * s) / 2 + pan.x, (H - IH * s) / 2 + pan.y, s);
+  return { s, x: p.x, y: p.y, r: 0 };
 }
 function foco(id) {
   const b = caixas[id], cheio = raiz.classList.contains('cheio'), ehMovel = W / H < 1 && !cheio;
@@ -255,7 +257,7 @@ function medir() { W = cenaEl.clientWidth; H = cenaEl.clientHeight; camEl.style.
 function entrarCheio(forcar = false) {
   if (cheioAtivo() || (!forcar && !imersivo())) return false;
   raiz.classList.add('cheio'); document.documentElement.classList.add('trava-rolagem');
-  telaCheiaHorizontal(); empurra('geral'); medir();
+  pan = { x: 0, y: 0 }; telaCheiaHorizontal(); empurra('geral'); medir();
   Object.assign(v, geral());
   return true;
 }
@@ -264,7 +266,7 @@ function fecharCheioAgora() {
   if (atual) { polys[atual].classList.remove('sel'); atual = null; raiz.classList.remove('focado'); fecharPainel(); }
   sairTelaCheia();
   raiz.classList.remove('cheio'); document.documentElement.classList.remove('trava-rolagem');
-  medir(); anim = null; Object.assign(v, geral());
+  pan = { x: 0, y: 0 }; medir(); anim = null; Object.assign(v, geral());
 }
 function fecharCheio() { if (passos > 0) history.go(-passos); else fecharCheioAgora(); }
 addEventListener('popstate', () => {
@@ -319,7 +321,23 @@ cenaEl.addEventListener('pointermove', e => {
   }
 });
 cenaEl.addEventListener('pointerleave', () => destacar(null));
+let arrasto = null, arrastou = false;
+cenaEl.addEventListener('pointerdown', e => {
+  if (!cheioAtivo() || atual || e.target.closest('button')) return;
+  const g = geral(); arrasto = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, s: g.s }; arrastou = false;
+});
+addEventListener('pointermove', e => {
+  if (!arrasto) return;
+  const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+  if (!arrastou && Math.hypot(dx, dy) < 8) return;
+  arrastou = true; raiz.classList.add('arrastou');
+  // limita o arrasto às bordas da foto
+  const s = arrasto.s, mx = Math.max(0, (IW * s - W) / 2), my = Math.max(0, (IH * s - H) / 2);
+  pan.x = Math.max(-mx, Math.min(mx, arrasto.px + dx)); pan.y = Math.max(-my, Math.min(my, arrasto.py + dy));
+}, { passive: true });
+addEventListener('pointerup', () => { arrasto = null; setTimeout(() => arrastou = false, 0); });
 cenaEl.addEventListener('click', e => {
+  if (arrastou) return;
   if (e.target.closest('.painel')) return;
   const id = alvoId(e);
   if (atual) { if (id && id !== atual) escolher(id); else if (!id) voltar(); return; }

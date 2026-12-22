@@ -302,8 +302,8 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
 }
 #cozinha .fechar-cheio{display:none}
 #cozinha.cheio:not(.focado) .fechar-cheio{display:block;position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,252,246,.92);color:var(--verde2);font:500 16px "EB Garamond",serif;box-shadow:0 6px 18px rgba(44,43,35,.25);cursor:pointer}
-#cozinha.cheio .cena::before{content:"";position:absolute;inset:-40px;background:url(img/cozinha.webp) center/cover;filter:blur(30px) brightness(.75)}
-#cozinha.cheio:not(.focado) .cena{flex:1;height:auto}
+#cozinha.cheio:not(.focado) .cena{flex:1;height:auto;touch-action:none;cursor:grab}
+#cozinha.cheio:not(.focado):not(.arrastou) .guia::after{content:" · arraste para ver tudo"}
 #cozinha.cheio:not(.focado) .guia{top:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
 #cozinha.cheio.pedir-giro:not(.focado) .fechar-cheio{top:calc(78px + env(safe-area-inset-top))}
 #cozinha .abrir-cheio{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 28px;border:0;border-radius:999px;background:var(--verde);color:#F7F1E7;font:500 19px "EB Garamond",serif;letter-spacing:.02em;box-shadow:0 10px 28px rgba(30,36,22,.45),0 0 0 4px rgba(247,241,231,.55);cursor:pointer;white-space:nowrap;animation:chama 2.8s ease-in-out infinite}

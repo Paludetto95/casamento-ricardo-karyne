@@ -1,4 +1,4 @@
-import { COTA, MODULOS, HANDLE, redis, todos, contar, salvarReg } from './_base.js';
+import { COTA, MODULOS, HANDLE, todos, contar, salvarReg, comTrava, gravar } from './_base.js';
 import crypto from 'node:crypto';
 
 export default async function handler(req, res) {
@@ -16,18 +16,18 @@ export default async function handler(req, res) {
     if (!(cotas >= 1)) return res.status(400).json({ erro: 'Quantidade inválida' });
     if (nome.length < 2) return res.status(400).json({ erro: 'Escreva seu nome' });
 
-    const trava = await redis('SET', 'trava', '1', 'NX', 'EX', 5);
-    if (!trava) return res.status(409).json({ erro: 'Muita gente presenteando agora, tente de novo em instantes.' });
-    let reg, t;
+    let reg, t, cheio = null;
     try {
-      t = contar(await todos());
-      const resta = MODULOS[modulo] - (t[modulo] || 0);
-      if (cotas > resta) return res.status(409).json({ erro: resta ? `Agora restam só ${resta} cota(s) neste módulo.` : 'Este módulo acabou de ser completado.', tomadas: t });
-      reg = { id: crypto.randomUUID(), modulo, moduloNome: String(b.moduloNome || modulo).slice(0, 80), cotas, valor: cotas * COTA, nome, recado, status: 'pendente', data: new Date().toISOString() };
-      await salvarReg(reg);
-      await redis('RPUSH', 'presentes:ids', reg.id);
-      t[modulo] = (t[modulo] || 0) + cotas;
-    } finally { await redis('DEL', 'trava'); }
+      await comTrava(async lista => {
+        t = contar(lista);
+        const resta = MODULOS[modulo] - (t[modulo] || 0);
+        if (cotas > resta) { cheio = resta; return; }
+        reg = { id: crypto.randomUUID(), modulo, moduloNome: String(b.moduloNome || modulo).slice(0, 80), cotas, valor: cotas * COTA, nome, recado, status: 'pendente', data: new Date().toISOString() };
+        lista.push(reg); await gravar(lista);
+        t[modulo] = (t[modulo] || 0) + cotas;
+      });
+    } catch (e) { if (e.message === 'ocupado') return res.status(409).json({ erro: 'Muita gente presenteando agora, tente de novo em instantes.' }); throw e; }
+    if (cheio !== null) return res.status(409).json({ erro: cheio ? `Agora restam só ${cheio} cota(s) neste módulo.` : 'Este módulo acabou de ser completado.', tomadas: t });
 
     // link de pagamento com o valor exato (InfinitePay Checkout)
     let link = '';

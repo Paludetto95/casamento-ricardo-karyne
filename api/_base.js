@@ -8,24 +8,36 @@ export const MODULOS = {
 export const HANDLE = process.env.INFINITEPAY_HANDLE || '';
 const RESERVA_MIN = 30; // cotas pendentes ficam reservadas por 30 min
 
-// Banco: Upstash Redis (Vercel > Storage > Upstash for Redis)
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-export async function redis(...cmd) {
-  if (!URL_ || !TOKEN) throw new Error('Banco de dados não configurado');
-  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' }, body: JSON.stringify(cmd) });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error);
-  return j.result;
+// Banco: Vercel Blob privado (um arquivo JSON com todos os presentes)
+import { put, get, del } from '@vercel/blob';
+const ARQ = 'presentes/dados.json', TRAVA = 'presentes/trava.json';
+const opc = { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true };
+async function lerJson(caminho) {
+  try {
+    const r = await get(caminho, { access: 'private', useCache: false });
+    if (!r || !r.stream) return null;
+    return JSON.parse(await new Response(r.stream).text());
+  } catch (e) { if (/not.?found/i.test(String(e?.name) + String(e?.message))) return null; throw e; }
 }
-export async function todos() {
-  const ids = await redis('LRANGE', 'presentes:ids', 0, -1);
-  if (!ids || !ids.length) return [];
-  const vals = await redis('MGET', ...ids.map(i => 'presente:' + i));
-  return vals.filter(Boolean).map(x => JSON.parse(x));
+export async function todos() { return (await lerJson(ARQ)) || []; }
+async function gravar(lista) { await put(ARQ, JSON.stringify(lista), opc); }
+// trava simples para duas pessoas não gravarem ao mesmo tempo
+export async function comTrava(fn) {
+  for (let i = 0; i < 12; i++) {
+    try { await put(TRAVA, JSON.stringify({ em: Date.now() }), { ...opc, allowOverwrite: false }); break; }
+    catch (e) {
+      const t = await lerJson(TRAVA).catch(() => null);
+      if (t && Date.now() - t.em > 15000) { await del(TRAVA).catch(() => {}); continue; }
+      if (i === 11) throw new Error('ocupado');
+      await new Promise(r => setTimeout(r, 400));
+    }
+  }
+  try { const lista = await todos(); const out = await fn(lista); return out; }
+  finally { await del(TRAVA).catch(() => {}); }
 }
-export const salvarReg = reg => redis('SET', 'presente:' + reg.id, JSON.stringify(reg));
-export async function lerReg(id) { const v = await redis('GET', 'presente:' + id); return v ? JSON.parse(v) : null; }
+export { gravar };
+export async function salvarReg(reg) { return comTrava(async lista => { const i = lista.findIndex(x => x.id === reg.id); if (i >= 0) lista[i] = reg; else lista.push(reg); await gravar(lista); }); }
+export async function lerReg(id) { return (await todos()).find(x => x.id === id) || null; }
 // conta cotas pagas + pendentes ainda dentro da reserva
 export function contar(lista) {
   const t = {}, agora = Date.now();
