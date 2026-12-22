@@ -70,12 +70,12 @@ function atualizarTudo() {
   document.querySelector('#presentes .prog div').style.width = pct + '%';
   document.querySelector('#presentes .prog').setAttribute('aria-valuenow', pct);
   document.querySelector('#presentes .meta').textContent =
-    `${feitas} de ${totalCotas} cotas presenteadas · ${brl(feitas * COTA)} de ${brl(totalCotas * COTA)}`;
+    `${feitas} de ${totalCotas} cotas presenteadas`;
   listaEl.innerHTML = '';
   LISTA.forEach(p => {
     const r = resta(p), b = document.createElement('button');
     b.type = 'button'; b.className = 'mod' + (r ? '' : ' feito');
-    b.innerHTML = `<span>${p.nome}<small>${p.cotas - r} de ${p.cotas} cotas</small></span><b>${r ? brl(p.valor) : 'Completo'}</b>`;
+    b.innerHTML = `<span>${p.nome}<small>${p.cotas - r} de ${p.cotas} presenteadas</small></span><b>${r ? `${p.cotas} ${p.cotas > 1 ? 'cotas' : 'cota'}` : 'Completo'}</b>`;
     b.addEventListener('click', () => { if (imersivo()) { escolher(p.id); return; } raiz.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => escolher(p.id), 450); });
     listaEl.appendChild(b);
   });
@@ -122,16 +122,16 @@ let qtd = 1;
 function preencher(p) {
   const r = resta(p);
   pn.nome.textContent = p.nome; pn.desc.textContent = p.descricao;
-  pn.valor.textContent = brl(p.valor);
+  pn.valor.textContent = `${p.cotas} ${p.cotas > 1 ? 'cotas' : 'cota'}`;
   pn.cotas.innerHTML = Array.from({ length: p.cotas }, (_, i) => `<i class="${i < p.cotas - r ? 'tomada' : ''}"></i>`).join('');
-  pn.resta.textContent = r ? `${p.cotas} cotas de ${brl(COTA)} · ${r === 1 ? 'resta 1 cota' : `restam ${r} cotas`}` : 'Este módulo já foi completado. Obrigado! Escolha outro para nos ajudar.';
+  pn.resta.textContent = r ? (r === p.cotas ? 'Nenhuma cota presenteada ainda' : r === 1 ? 'Resta 1 cota' : `Restam ${r} cotas`) : 'Este módulo já foi completado. Obrigado! Escolha outro para nos ajudar.';
   pn.form.hidden = !r;
   qtd = Math.min(Math.max(1, qtd), Math.max(1, r)); mostrarQtd(r);
   pn.demo.hidden = !modoDemo;
 }
 function mostrarQtd(r) {
   pn.out.textContent = qtd; pn.menos.disabled = qtd <= 1; pn.mais.disabled = qtd >= r;
-  pn.confirmar.textContent = `Confirmar presente de ${brl(qtd * COTA)}`;
+  pn.confirmar.textContent = `Confirmar ${qtd} ${qtd > 1 ? 'cotas' : 'cota'}`;
 }
 pn.menos.addEventListener('click', () => { qtd--; mostrarQtd(resta(LISTA.find(q => q.id === atual))); });
 pn.mais.addEventListener('click', () => { qtd++; mostrarQtd(resta(LISTA.find(q => q.id === atual))); });
@@ -144,14 +144,14 @@ pn.form.addEventListener('submit', async e => {
   pn.erro.hidden = true; pn.confirmar.disabled = true; pn.confirmar.textContent = 'Registrando…';
   try {
     await salvar({ modulo: p.id, moduloNome: p.nome, cotas: n, valor: n * COTA, nome, recado });
-    const valor = brl(n * COTA), link = p.link || cfg.linkCota;
+    const cotasTxt = `${n} ${n > 1 ? 'cotas' : 'cota'}`, link = p.link || cfg.linkCota;
     pn.form.hidden = true; pn.ok.hidden = false;
-    pn.obrigado.textContent = `Obrigado, ${nome.split(' ')[0]}! Seu presente de ${valor} (${n} ${n > 1 ? 'cotas' : 'cota'} · ${p.nome}) foi registrado.`;
-    if (link) { pn.pagar.hidden = false; pn.pagar.href = link; pn.pagar.removeAttribute('aria-disabled'); pn.pagar.textContent = `Pagar ${valor}`; }
+    pn.obrigado.textContent = `Obrigado, ${nome.split(' ')[0]}! ${n > 1 ? 'Suas' : 'Sua'} ${cotasTxt} no módulo ${p.nome} ${n > 1 ? 'foram registradas' : 'foi registrada'}.`;
+    if (link) { pn.pagar.hidden = false; pn.pagar.href = link; pn.pagar.removeAttribute('aria-disabled'); pn.pagar.textContent = 'Ir para o pagamento'; }
     else { pn.pagar.hidden = false; pn.pagar.removeAttribute('href'); pn.pagar.setAttribute('aria-disabled', 'true'); pn.pagar.textContent = 'Link de pagamento em breve'; }
     pn.pix.hidden = !PIX.chave;
     pn.nota.textContent = (!p.link && cfg.linkCota && n > 1 ? `No pagamento, escolha a quantidade ${n}. ` : '') +
-      (PIX.chave ? `Ou faça um Pix de ${valor} para ${PIX.chave}${PIX.nome ? ' (' + PIX.nome + ')' : ''}.` : '');
+      (PIX.chave ? `Ou faça um Pix para ${PIX.chave}${PIX.nome ? ' (' + PIX.nome + ')' : ''}.` : '');
     pn.form.reset();
   } catch (err) { pn.erro.textContent = err.message || 'Não foi possível registrar agora.'; pn.erro.hidden = false; }
   pn.confirmar.disabled = false; mostrarQtd(resta(p));
@@ -284,7 +284,7 @@ cenaEl.addEventListener('pointermove', e => {
   const id = alvoId(e); destacar(id);
   if (id) {
     const p = LISTA.find(q => q.id === id), r = cenaEl.getBoundingClientRect();
-    dica.innerHTML = `<b>${p.nome}</b><span>${p.presenteado ? 'Presenteado' : brl(p.valor)}</span>`;
+    dica.innerHTML = `<b>${p.nome}</b><span>${resta(p) ? `${p.cotas} ${p.cotas > 1 ? 'cotas' : 'cota'}` : 'Completo'}</span>`;
     let x = e.clientX - r.left + 16, y = e.clientY - r.top + 14;
     if (x > W - 230) x -= 250;
     dica.style.transform = `translate(${x}px,${y}px)`; dica.classList.add('on');
