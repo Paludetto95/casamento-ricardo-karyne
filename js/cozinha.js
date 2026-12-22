@@ -141,7 +141,6 @@ pn.form.addEventListener('submit', async e => {
   const p = LISTA.find(q => q.id === atual); if (!p) return;
   const nome = pn.form.nome.value.trim(), recado = pn.form.recado.value.trim();
   if (nome.length < 2) { pn.erro.textContent = 'Escreva seu nome para registrarmos o presente.'; pn.erro.hidden = false; pn.form.nome.focus(); return; }
-  if (!pn.form.aceite.checked) { pn.erro.textContent = 'Para continuar, confirme que entende que o presente não é reembolsável.'; pn.erro.hidden = false; pn.form.aceite.focus(); return; }
   const n = qtd;
   pn.erro.hidden = true; pn.confirmar.disabled = true; pn.confirmar.textContent = 'Registrando…';
   try {
