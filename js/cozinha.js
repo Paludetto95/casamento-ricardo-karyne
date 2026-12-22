@@ -141,6 +141,7 @@ pn.form.addEventListener('submit', async e => {
   const p = LISTA.find(q => q.id === atual); if (!p) return;
   const nome = pn.form.nome.value.trim(), recado = pn.form.recado.value.trim();
   if (nome.length < 2) { pn.erro.textContent = 'Escreva seu nome para registrarmos o presente.'; pn.erro.hidden = false; pn.form.nome.focus(); return; }
+  if (!pn.form.aceite.checked) { pn.erro.textContent = 'Para continuar, confirme que entende que o presente não é reembolsável.'; pn.erro.hidden = false; pn.form.aceite.focus(); return; }
   const n = qtd;
   pn.erro.hidden = true; pn.confirmar.disabled = true; pn.confirmar.textContent = 'Registrando…';
   try {
@@ -370,7 +371,8 @@ carregar();
     const r = await fetch('/api/confirmar', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ order_nsu: q.get('order_nsu'), transaction_nsu: q.get('transaction_nsu'), slug: q.get('slug') }) });
     const j = await r.json();
-    if (j.pago) txt = `<b>Pagamento confirmado!</b> Obrigado, ${j.nome.split(' ')[0]}! Suas ${j.cotas > 1 ? j.cotas + ' cotas' : 'cota'} no módulo ${j.modulo} já ${j.cotas > 1 ? 'estão' : 'está'} na nossa cozinha. 💚`;
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    if (j.pago) txt = `<b>Pagamento confirmado!</b> Obrigado, ${esc(String(j.nome).split(' ')[0])}! Suas ${j.cotas > 1 ? j.cotas + ' cotas' : 'cota'} no módulo ${esc(j.modulo)} já ${j.cotas > 1 ? 'estão' : 'está'} na nossa cozinha. 💚`;
   } catch {}
   aviso.innerHTML = txt + '<button type="button" aria-label="Fechar">×</button>';
   aviso.querySelector('button').onclick = () => aviso.remove();

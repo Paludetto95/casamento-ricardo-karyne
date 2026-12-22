@@ -1,4 +1,4 @@
-import { COTA, MODULOS, HANDLE, todos, contar, salvarReg, comTrava, gravar } from './_base.js';
+import { COTA, MODULOS, NOMES, HANDLE, todos, contar, salvarReg, comTrava, gravar, limpa, ipDe, hashIp } from './_base.js';
 import crypto from 'node:crypto';
 
 export default async function handler(req, res) {
@@ -7,26 +7,36 @@ export default async function handler(req, res) {
     if (req.method === 'GET') return res.status(200).json({ tomadas: contar(await todos()), pagamento: !!HANDLE });
     if (req.method !== 'POST') return res.status(405).json({ erro: 'Método não permitido' });
 
-    const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    // só aceita pedidos vindos do próprio site
+    const origem = req.headers.origin || '';
+    if (origem && !/^https:\/\/casamento-ricardo-karyne[\w-]*\.vercel\.app$/.test(origem)) return res.status(403).json({ erro: 'Origem não permitida' });
+    let b;
+    try { b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}); } catch { return res.status(400).json({ erro: 'Pedido inválido' }); }
+    if (typeof b !== 'object' || Array.isArray(b) || b === null) return res.status(400).json({ erro: 'Pedido inválido' });
     const modulo = String(b.modulo || '');
-    const cotas = Math.floor(Number(b.cotas));
-    const nome = String(b.nome || '').trim().slice(0, 80);
-    const recado = String(b.recado || '').trim().slice(0, 300);
-    if (!MODULOS[modulo]) return res.status(400).json({ erro: 'Módulo inválido' });
-    if (!(cotas >= 1)) return res.status(400).json({ erro: 'Quantidade inválida' });
+    const cotas = Number(b.cotas);
+    const nome = limpa(b.nome, 80);
+    const recado = limpa(b.recado, 300);
+    if (!Object.prototype.hasOwnProperty.call(MODULOS, modulo)) return res.status(400).json({ erro: 'Módulo inválido' });
+    if (!Number.isInteger(cotas) || cotas < 1 || cotas > MODULOS[modulo]) return res.status(400).json({ erro: 'Quantidade inválida' });
     if (nome.length < 2) return res.status(400).json({ erro: 'Escreva seu nome' });
+    const ip = hashIp(ipDe(req));
 
     let reg, t, cheio = null;
     try {
       await comTrava(async lista => {
         t = contar(lista);
+        // anti-abuso: no máximo 3 reservas pendentes por conexão a cada 30 min
+        const recentes = lista.filter(x => x.ip === ip && x.status === 'pendente' && Date.now() - Date.parse(x.data) < 30 * 60000).length;
+        if (recentes >= 3) { cheio = -1; return; }
         const resta = MODULOS[modulo] - (t[modulo] || 0);
         if (cotas > resta) { cheio = resta; return; }
-        reg = { id: crypto.randomUUID(), modulo, moduloNome: String(b.moduloNome || modulo).slice(0, 80), cotas, valor: cotas * COTA, nome, recado, status: 'pendente', data: new Date().toISOString() };
+        reg = { id: crypto.randomUUID(), modulo, moduloNome: NOMES[modulo], cotas, ip, valor: cotas * COTA, nome, recado, status: 'pendente', data: new Date().toISOString() };
         lista.push(reg); await gravar(lista);
         t[modulo] = (t[modulo] || 0) + cotas;
       });
     } catch (e) { if (e.message === 'ocupado') return res.status(409).json({ erro: 'Muita gente presenteando agora, tente de novo em instantes.' }); throw e; }
+    if (cheio === -1) return res.status(429).json({ erro: 'Você já tem presentes aguardando pagamento. Conclua o pagamento ou tente de novo em 30 minutos.' });
     if (cheio !== null) return res.status(409).json({ erro: cheio ? `Agora restam só ${cheio} cota(s) neste módulo.` : 'Este módulo acabou de ser completado.', tomadas: t });
 
     // link de pagamento com o valor exato (InfinitePay Checkout)

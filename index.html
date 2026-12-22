@@ -317,6 +317,10 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
 .aviso-pago.on{transform:translate(-50%,0);opacity:1}
 .aviso-pago b{color:#E9D3A0;font-weight:500}
 .aviso-pago button{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;color:#F7F1E7;font-size:24px;cursor:pointer}
+#cozinha .painel .aceite{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.4;color:var(--suave);cursor:pointer}
+#cozinha .painel .aceite input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--verde)}
+#cozinha .painel .aceite strong{font-weight:500;color:var(--ink)}
+#presentes .politica{margin:16px auto 0;max-width:700px;font-size:14px;color:var(--suave)}
 #presentes .rodape{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;align-items:end;margin-top:28px}
 #presentes .prog{margin:0 0 8px;height:10px;border-radius:99px;background:rgba(156,122,60,.15);overflow:hidden}
 #presentes .prog div{height:100%;width:0;background:linear-gradient(90deg,var(--ouro),var(--ouro2));transition:width 1s}
@@ -444,6 +448,7 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
         <li><b>2</b><span>Escolha <strong>quantas cotas</strong> quer dar</span></li>
         <li><b>3</b><span>Deixe seu nome e <strong>pague pelo link ou Pix</strong></span></li>
       </ol>
+      <p class="politica">Os presentes são contribuições para a nossa cozinha e não são reembolsáveis. O pagamento é feito somente na página oficial da InfinitePay; nunca pedimos dados de cartão por mensagem.</p>
     </div>
     <div id="cozinha">
       <div class="cena">
@@ -469,6 +474,7 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
           <div class="qtd"><span>Quantas cotas?</span><div class="step"><button type="button" class="menos" aria-label="Menos uma cota">−</button><output>1</output><button type="button" class="mais" aria-label="Mais uma cota">+</button></div></div>
           <label>Seu nome<input name="nome" autocomplete="name" required maxlength="80" placeholder="Como quer aparecer na nossa lista"></label>
           <label>Recado para os noivos <small>(opcional)</small><textarea name="recado" rows="2" maxlength="300"></textarea></label>
+          <label class="aceite"><input type="checkbox" name="aceite" required> <span>Entendo que o presente é uma contribuição para a cozinha dos noivos e <strong>não é reembolsável</strong>.</span></label>
           <p class="erro" hidden></p>
           <button class="btn confirmar" type="submit">Confirmar presente</button>
         </form>
