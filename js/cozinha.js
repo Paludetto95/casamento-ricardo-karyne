@@ -174,8 +174,14 @@ const v = { s: 1, x: 0, y: 0, r: 0 };        // estado aplicado
 let anim = null, t0Pan = performance.now();
 const imersivo = () => matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 520px) and (pointer: coarse)').matches;
 const movel = () => W / H < 1 && !raiz.classList.contains('cheio');
+const cheioAtivo = () => raiz.classList.contains('cheio');
+const sMin = () => cheioAtivo() ? Math.min(W / IW, H / IH) : Math.max(W / IW, H / IH);
+const prende = (x, y, s) => ({
+  x: IW * s <= W ? (W - IW * s) / 2 : Math.min(0, Math.max(W - IW * s, x)),
+  y: IH * s <= H ? (H - IH * s) / 2 : Math.min(0, Math.max(H - IH * s, y))
+});
 function geral() {
-  const s = Math.max(W / IW, H / IH);
+  const s = sMin();
   return { s, x: (W - IW * s) / 2, y: (H - IH * s) / 2, r: 0 };
 }
 function foco(id) {
@@ -186,9 +192,8 @@ function foco(id) {
   let s = Math.min(visW / (b.w * pad), visH / (b.h * pad));
   s = Math.max(Math.max(W / IW, H / IH), Math.min(s, 3.2));
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  let x = visW / 2 - cx * s, y = visH / 2 - cy * s;
-  x = Math.min(0, Math.max(W - IW * s, x)); y = Math.min(0, Math.max(H - IH * s, y));
-  return { s, x, y, r: 0 };
+  const p = prende(visW / 2 - cx * s, visH / 2 - cy * s, s);
+  return { s, x: p.x, y: p.y, r: 0 };
 }
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeSaida = t => 1 - Math.pow(1 - t, 4);
@@ -216,8 +221,8 @@ function quadro(now) {
     if (anim.tipo === 'volta') { v.s *= 1 + arco * .035; blur = arco * 1.6; v.r = -anim.dir * arco * 2.2; }
     else { blur = arco * 1.1; v.r = anim.dir * arco * 2.5; }
     // não deixa a borda da foto aparecer
-    v.s = Math.max(v.s, Math.max(W / IW, H / IH));
-    v.x = Math.min(0, Math.max(W - IW * v.s, v.x)); v.y = Math.min(0, Math.max(H - IH * v.s, v.y));
+    v.s = Math.max(v.s, sMin());
+    const p = prende(v.x, v.y, v.s); v.x = p.x; v.y = p.y;
     if (k >= 1) { anim = null; v.r = 0; if (tipoFim) tipoFim(); }
   } else if (!atual) {
     Object.assign(v, geral());
@@ -226,7 +231,6 @@ function quadro(now) {
 }
 let tipoFim = null;
 
-let historico = false;
 const giro = raiz.querySelector('.giro');
 async function telaCheiaHorizontal() {
   // tela cheia + horizontal (Android); no iPhone fica só o aviso para girar
@@ -243,50 +247,54 @@ function sairTelaCheia() {
   raiz.classList.remove('pedir-giro');
 }
 giro?.querySelector('button')?.addEventListener('click', e => { e.stopPropagation(); raiz.classList.remove('pedir-giro'); });
+// histórico: tela cheia = 1 passo, módulo aberto = mais 1 (o voltar do celular desfaz um de cada vez)
+let passos = 0;
+const empurra = tipo => { try { history.pushState({ cozinha: tipo }, ''); passos++; } catch {} };
+function medir() { W = cenaEl.clientWidth; H = cenaEl.clientHeight; camEl.style.width = IW + 'px'; camEl.style.height = IH + 'px'; ajustaPontos(); }
 function entrarCheio() {
-  if (raiz.classList.contains('cheio') || !imersivo()) return false;
+  if (cheioAtivo() || !imersivo()) return false;
   raiz.classList.add('cheio'); document.documentElement.classList.add('trava-rolagem');
-  telaCheiaHorizontal();
-  try { history.pushState({ cozinha: 1 }, ''); historico = true; } catch {}
-  W = cenaEl.clientWidth; H = cenaEl.clientHeight;
-  camEl.style.width = IW + 'px'; camEl.style.height = IH + 'px';
+  telaCheiaHorizontal(); empurra('geral'); medir();
+  Object.assign(v, geral());
   return true;
 }
-function sairCheio() {
-  if (!raiz.classList.contains('cheio')) return;
+function fecharCheioAgora() {
+  if (!cheioAtivo()) return;
+  if (atual) { polys[atual].classList.remove('sel'); atual = null; raiz.classList.remove('focado'); fecharPainel(); }
   sairTelaCheia();
   raiz.classList.remove('cheio'); document.documentElement.classList.remove('trava-rolagem');
-  W = cenaEl.clientWidth; H = cenaEl.clientHeight;
-  if (historico) { historico = false; try { history.back(); } catch {} }
+  medir(); anim = null; Object.assign(v, geral());
 }
-addEventListener('popstate', () => { if (raiz.classList.contains('cheio')) { historico = false; voltar(); } });
+function fecharCheio() { if (passos > 0) history.go(-passos); else fecharCheioAgora(); }
+addEventListener('popstate', () => {
+  if (passos > 0) passos--;
+  if (atual && cheioAtivo() && passos >= 1) voltarAgora();
+  else if (cheioAtivo()) { passos = 0; fecharCheioAgora(); }
+});
+raiz.querySelector('.fechar-cheio')?.addEventListener('click', e => { e.stopPropagation(); fecharCheio(); });
 
 function escolher(id) {
   const p = LISTA.find(x => x.id === id); if (!p || !caixas[id]) { p && abrirPainel(p); return; }
   if (atual) polys[atual].classList.remove('sel');
-  const entrou = entrarCheio();
+  entrarCheio();
+  if (cheioAtivo() && !atual) empurra('modulo');
   atual = id; tipoFim = null;
   raiz.classList.add('focado'); destacar(null);
   furo.setAttribute('points', polys[id].getAttribute('points'));
   polys[id].classList.add('sel');
-  if (entrou) { // começa do enquadramento geral na nova tela
-    Object.assign(v, geral(performance.now() - t0Pan));
-  }
-  irPara(foco(id), 1500, 'ida');
+  requestAnimationFrame(() => { medir(); irPara(foco(id), 1500, 'ida'); });
   abrirPainel(p);
 }
-function voltar() {
+function voltarAgora() {
   if (!atual) return;
-  const ant = atual; polys[atual].classList.remove('sel'); atual = null;
+  polys[atual].classList.remove('sel'); atual = null;
   raiz.classList.remove('focado'); fecharPainel();
-  const estava = raiz.classList.contains('cheio');
-  sairCheio();
   t0Pan = performance.now();
-  if (estava) Object.assign(v, foco(ant));
-  irPara(geral(0), 1500, 'volta');
+  requestAnimationFrame(() => { medir(); irPara(geral(), 1500, 'volta'); });
 }
+function voltar() { if (cheioAtivo() && passos >= 2) history.back(); else voltarAgora(); }
 pn.voltar.addEventListener('click', voltar);
-raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && atual) voltar(); });
+raiz.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (atual) voltar(); else if (cheioAtivo()) fecharCheio(); });
 
 /* ---------- interação ---------- */
 function destacar(id) {
@@ -314,12 +322,14 @@ cenaEl.addEventListener('click', e => {
   const id = alvoId(e);
   if (atual) { if (id && id !== atual) escolher(id); else if (!id) voltar(); return; }
   if (id) escolher(id);
+  else if (imersivo() && !cheioAtivo()) entrarCheio(); // toque na cena abre tudo em tela cheia
 });
 
 /* ---------- tamanho ---------- */
+function ajustaPontos() { const k = Math.min(2.6, Math.max(1, .55 / sMin())); Object.values(pontos).forEach(g => g.querySelector('.esc')?.setAttribute('transform', `scale(${k})`)); }
 const redim = () => {
   W = cenaEl.clientWidth; H = cenaEl.clientHeight;
-  if (!raiz.classList.contains('cheio')) { const k = Math.min(2.6, Math.max(1, .55 / Math.max(W / IW, H / IH))); Object.values(pontos).forEach(g => g.firstChild && (g.querySelector('.esc').setAttribute('transform', `scale(${k})`))); }
+  ajustaPontos();
   camEl.style.width = IW + 'px'; camEl.style.height = IH + 'px';
   if (!anim) Object.assign(v, atual ? foco(atual) : geral(performance.now() - t0Pan));
   aplicar();
