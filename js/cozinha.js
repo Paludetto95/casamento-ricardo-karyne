@@ -53,6 +53,7 @@ async function salvar(reg) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro || 'Não foi possível registrar agora. Tente de novo.');
     tomadas = j.tomadas || tomadas;
+    atualizarTudo(); return j;
   } else {
     const l = lerDemo(); l.push({ ...reg, data: new Date().toISOString() });
     try { localStorage.setItem(LS, JSON.stringify(l)); } catch {}
@@ -143,14 +144,14 @@ pn.form.addEventListener('submit', async e => {
   const n = qtd;
   pn.erro.hidden = true; pn.confirmar.disabled = true; pn.confirmar.textContent = 'Registrando…';
   try {
-    await salvar({ modulo: p.id, moduloNome: p.nome, cotas: n, valor: n * COTA, nome, recado });
-    const cotasTxt = `${n} ${n > 1 ? 'cotas' : 'cota'}`, link = p.link || cfg.linkCota;
+    const resp = await salvar({ modulo: p.id, moduloNome: p.nome, cotas: n, valor: n * COTA, nome, recado });
+    const cotasTxt = `${n} ${n > 1 ? 'cotas' : 'cota'}`, link = resp?.link || p.link || cfg.linkCota;
     pn.form.hidden = true; pn.ok.hidden = false;
     pn.obrigado.textContent = `Obrigado, ${nome.split(' ')[0]}! ${n > 1 ? 'Suas' : 'Sua'} ${cotasTxt} no módulo ${p.nome} ${n > 1 ? 'foram registradas' : 'foi registrada'}.`;
-    if (link) { pn.pagar.hidden = false; pn.pagar.href = link; pn.pagar.removeAttribute('aria-disabled'); pn.pagar.textContent = 'Ir para o pagamento'; }
+    if (link) { pn.pagar.hidden = false; pn.pagar.href = link; pn.pagar.target = resp?.link ? '_self' : '_blank'; pn.pagar.removeAttribute('aria-disabled'); pn.pagar.textContent = 'Ir para o pagamento'; }
     else { pn.pagar.hidden = false; pn.pagar.removeAttribute('href'); pn.pagar.setAttribute('aria-disabled', 'true'); pn.pagar.textContent = 'Link de pagamento em breve'; }
     pn.pix.hidden = !PIX.chave;
-    pn.nota.textContent = (!p.link && cfg.linkCota && n > 1 ? `No pagamento, escolha a quantidade ${n}. ` : '') +
+    pn.nota.textContent = (resp?.link ? 'O valor das suas cotas já vem preenchido. Pague com Pix ou cartão e você volta para cá. ' : (!p.link && cfg.linkCota && n > 1 ? `No pagamento, escolha a quantidade ${n}. ` : '')) +
       (PIX.chave ? `Ou faça um Pix para ${PIX.chave}${PIX.nome ? ' (' + PIX.nome + ')' : ''}.` : '');
     pn.form.reset();
   } catch (err) { pn.erro.textContent = err.message || 'Não foi possível registrar agora.'; pn.erro.hidden = false; }
@@ -338,3 +339,23 @@ const redim = () => {
 new ResizeObserver(redim).observe(cenaEl); redim();
 requestAnimationFrame(quadro);
 carregar();
+
+/* ---------- volta do pagamento ---------- */
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('presente') !== 'ok' || !q.get('order_nsu')) return;
+  const aviso = document.createElement('div'); aviso.className = 'aviso-pago'; aviso.setAttribute('role', 'status');
+  aviso.innerHTML = '<b>Conferindo seu pagamento…</b>'; document.body.appendChild(aviso);
+  requestAnimationFrame(() => aviso.classList.add('on'));
+  let txt = 'Recebemos seu retorno. Se o pagamento foi concluído, ele aparece para nós em instantes. Obrigado!';
+  try {
+    const r = await fetch('/api/confirmar', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ order_nsu: q.get('order_nsu'), transaction_nsu: q.get('transaction_nsu'), slug: q.get('slug') }) });
+    const j = await r.json();
+    if (j.pago) txt = `<b>Pagamento confirmado!</b> Obrigado, ${j.nome.split(' ')[0]}! Suas ${j.cotas > 1 ? j.cotas + ' cotas' : 'cota'} no módulo ${j.modulo} já ${j.cotas > 1 ? 'estão' : 'está'} na nossa cozinha. 💚`;
+  } catch {}
+  aviso.innerHTML = txt + '<button type="button" aria-label="Fechar">×</button>';
+  aviso.querySelector('button').onclick = () => aviso.remove();
+  history.replaceState(null, '', location.pathname + '#presentes');
+  carregar();
+})();

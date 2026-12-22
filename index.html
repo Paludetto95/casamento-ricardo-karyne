@@ -313,6 +313,10 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
 #cozinha:not(.cheio) .guia{display:none}
 @media (max-width:760px){#cozinha .abrir-cheio{bottom:14px;min-height:50px;padding:0 22px;font-size:17px}}
 @media (prefers-reduced-motion:reduce){#cozinha .abrir-cheio{animation:none}}
+.aviso-pago{position:fixed;left:50%;bottom:24px;z-index:500;transform:translate(-50%,30px);opacity:0;transition:.5s;width:min(92vw,520px);background:var(--verde2);color:#F7F1E7;border-radius:20px;padding:16px 48px 16px 20px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(20,24,14,.4)}
+.aviso-pago.on{transform:translate(-50%,0);opacity:1}
+.aviso-pago b{color:#E9D3A0;font-weight:500}
+.aviso-pago button{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;color:#F7F1E7;font-size:24px;cursor:pointer}
 #presentes .rodape{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;align-items:end;margin-top:28px}
 #presentes .prog{margin:0 0 8px;height:10px;border-radius:99px;background:rgba(156,122,60,.15);overflow:hidden}
 #presentes .prog div{height:100%;width:0;background:linear-gradient(90deg,var(--ouro),var(--ouro2));transition:width 1s}
@@ -588,6 +592,7 @@ footer small{display:block;margin-top:6px;font-size:15px;color:#C9BFA8}
     camera.style.transform=`translate(${-L*k}px,${-T*k}px) scale(${k})`;
   };
   const fechar=()=>{document.body.classList.remove('travado');env.remove()};
+  if(new URLSearchParams(location.search).get('presente')==='ok'){document.body.classList.remove('travado');env.remove();setTimeout(()=>document.getElementById('presentes').scrollIntoView(),300)}
   const abrir=()=>{
     if(env.classList.contains('f1'))return;
     scrollTo(0,0);
