@@ -195,7 +195,14 @@ nav .links a:hover{color:var(--ink);background:rgba(156,122,60,.08)}
 <!-- PRESENTES -->
 <style>
 #presentes{background:var(--creme)}
-#presentes .cab{text-align:center;max-width:720px;margin:0 auto 34px}
+#presentes .cab{text-align:center;max-width:820px;margin:0 auto 34px}
+#presentes .selo-lista{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;padding:8px 18px;border-radius:999px;background:var(--verde);color:#F7F1E7;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+#presentes .como{list-style:none;margin:26px auto 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:820px}
+#presentes .como li{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,252,246,.75);border:1px solid rgba(156,122,60,.25);border-radius:18px;padding:12px 16px;font-size:16px;line-height:1.35;color:var(--ink)}
+#presentes .como b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ouro2);color:#fff;font:500 19px "Cormorant Garamond",serif}
+#presentes .como strong{font-weight:500;color:var(--verde2)}
+@media (max-width:760px){#presentes .como{grid-template-columns:1fr;gap:8px;margin-top:20px}#presentes .como li{padding:10px 14px;font-size:15px}}
+
 #presentes h2{font-size:clamp(36px,5vw,52px)}
 #presentes .intro{font-size:19px;color:var(--suave);margin:14px 0 0}
 #cozinha{position:relative;max-width:min(100%,calc((100svh - 130px) * 1.3347));margin-inline:auto;border-radius:28px;overflow:hidden;background:#EFE8DC;box-shadow:0 30px 60px -30px rgba(44,43,35,.45);border:1px solid rgba(156,122,60,.25)}
@@ -412,8 +419,14 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
 <section id="presentes" class="band">
   <div class="wrap">
     <div class="cab">
-      <h2>Nossa cozinha dos sonhos</h2>
-      <p class="intro">Em vez de uma lista comum, vamos montar juntos a cozinha da nossa casa. Escolha um módulo, quantas cotas quer nos dar e presenteie pelo link de pagamento ou Pix.</p>
+      <p class="selo-lista"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 9h20v-3H2zM12 6v15M12 6c-1.5-3.5-6-3.5-6-1s3.5 1 6 1c2.5 0 6 1.5 6-1s-4.5-2.5-6 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Lista de presentes</p>
+      <h2>Presenteie com uma parte da nossa cozinha</h2>
+      <p class="intro">Em vez de uma lista comum, escolhemos montar juntos a cozinha planejada da nossa casa. Cada armário é dividido em cotas, e você escolhe com quantas quer nos presentear.</p>
+      <ol class="como">
+        <li><b>1</b><span>Toque em um <strong>ponto dourado</strong> da cozinha</span></li>
+        <li><b>2</b><span>Escolha <strong>quantas cotas</strong> quer dar</span></li>
+        <li><b>3</b><span>Deixe seu nome e <strong>pague pelo link ou Pix</strong></span></li>
+      </ol>
     </div>
     <div id="cozinha">
       <div class="cena">
