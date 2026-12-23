@@ -272,6 +272,10 @@ nav .links a:hover{color:var(--ink);background:rgba(156,122,60,.08)}
 #cozinha .painel .cotas i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ouro2);background:transparent}
 #cozinha .painel .cotas i.tomada{background:var(--verde);border-color:var(--verde)}
 #cozinha .painel .resta{margin:0;font-size:15px;color:var(--suave)}
+#cozinha .painel .valor small{font:400 17px "EB Garamond",serif;color:var(--suave);margin-left:6px}
+#cozinha .painel .total{margin:2px 0 10px;font-size:15px;color:var(--suave)}
+#cozinha .painel .qtd small.cada{display:block;font-size:13px;opacity:.8}
+.como em.cada{font-style:normal;white-space:nowrap;opacity:.8}
 #cozinha .painel .form{display:grid;gap:12px;margin-top:4px}
 #cozinha .painel label{display:grid;gap:4px;font-size:15px;color:var(--suave)}
 #cozinha .painel label small{font-size:13px}
@@ -492,10 +496,10 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
     <div class="cab">
       <p class="selo-lista"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 9h20v-3H2zM12 6v15M12 6c-1.5-3.5-6-3.5-6-1s3.5 1 6 1c2.5 0 6 1.5 6-1s-4.5-2.5-6 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Lista de presentes</p>
       <h2>Presenteie com uma parte da nossa cozinha</h2>
-      <p class="intro">Em vez de uma lista comum, escolhemos montar juntos a cozinha planejada da nossa casa. Cada armário é dividido em cotas, e você escolhe com quantas quer nos presentear.</p>
+      <p class="intro">Em vez de uma lista comum, escolhemos montar juntos a cozinha planejada da nossa casa. Cada armário é dividido em cotas de <strong>R$ 250</strong> cada, e você escolhe com quantas quer nos presentear.</p>
       <ol class="como">
         <li><b>1</b><span>Toque em um <strong>ponto dourado</strong> da cozinha</span></li>
-        <li><b>2</b><span>Escolha <strong>quantas cotas</strong> quer dar</span></li>
+        <li><b>2</b><span>Escolha <strong>quantas cotas</strong> quer dar <em class="cada">(R$ 250 cada)</em></span></li>
         <li><b>3</b><span>Deixe seu nome e <strong>pague pelo link ou Pix</strong></span></li>
       </ol>
     </div>
@@ -516,7 +520,7 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
             <ol>
               <li><i class="ic arrasta"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24h32M8 24l5-5M8 24l5 5M40 24l-5-5M40 24l-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><b>Veja todos os módulos</b><span>Arraste a cozinha para os lados com o dedo.</span></div></li>
               <li><i class="ic"><span class="pontinho"></span></i><div><b>Toque num ponto dourado</b><span>Cada ponto é um módulo da cozinha.</span></div></li>
-              <li><i class="ic num">3</i><div><b>Escolha as cotas e seu nome</b><span>Quantas quiser, e se quiser, deixe um recado.</span></div></li>
+              <li><i class="ic num">3</i><div><b>Escolha as cotas e seu nome</b><span>Cada cota vale R$ 250. Escolha quantas quiser e, se quiser, deixe um recado.</span></div></li>
               <li><i class="ic num">4</i><div><b>Pague com Pix ou cartão</b><span>Na página segura da InfinitePay. Depois você volta para cá.</span></div></li>
             </ol>
             <details class="girar">
@@ -535,10 +539,11 @@ html.trava-rolagem,html.trava-rolagem body{overflow:hidden}
         <h3></h3>
         <p class="desc"></p>
         <p class="valor"></p>
+        <p class="total"></p>
         <div class="cotas" aria-hidden="true"></div>
         <p class="resta"></p>
         <form class="form" novalidate>
-          <div class="qtd"><span>Quantas cotas?</span><div class="step"><button type="button" class="menos" aria-label="Menos uma cota">−</button><output>1</output><button type="button" class="mais" aria-label="Mais uma cota">+</button></div></div>
+          <div class="qtd"><span>Quantas cotas?<small class="cada">R$ 250 cada</small></span><div class="step"><button type="button" class="menos" aria-label="Menos uma cota">−</button><output>1</output><button type="button" class="mais" aria-label="Mais uma cota">+</button></div></div>
           <label>Seu nome<input name="nome" autocomplete="name" required maxlength="80" placeholder="Como quer aparecer na nossa lista"></label>
           <label>Recado para os noivos <small>(opcional)</small><textarea name="recado" rows="2" maxlength="300"></textarea></label>
           <p class="erro" hidden></p>

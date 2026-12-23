@@ -74,7 +74,7 @@ function atualizarTudo() {
   LISTA.forEach(p => {
     const r = resta(p), b = document.createElement('button');
     b.type = 'button'; b.className = 'mod' + (r ? '' : ' feito');
-    b.innerHTML = `<span>${p.nome}<small>${p.cotas - r} de ${p.cotas} cotas presenteadas</small></span><b>${r ? brl(p.valor) : 'Completo'}</b>`;
+    b.innerHTML = `<span>${p.nome}<small>${p.cotas - r} de ${p.cotas} cotas presenteadas</small></span><b>${r ? `${brl(COTA)}<small> /cota</small>` : 'Completo'}</b>`;
     b.addEventListener('click', () => { if (imersivo()) { escolher(p.id); return; } raiz.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => escolher(p.id), 450); });
     listaEl.appendChild(b);
   });
@@ -113,7 +113,7 @@ Object.entries(AREAS).forEach(([id, pts]) => {
 /* ---------- painel ---------- */
 const $ = q => painel.querySelector(q);
 const pn = {
-  nome: $('h3'), desc: $('.desc'), valor: $('.valor'), cotas: $('.cotas'), resta: $('.resta'),
+  nome: $('h3'), desc: $('.desc'), valor: $('.valor'), total: $('.total'), cotas: $('.cotas'), resta: $('.resta'),
   form: $('.form'), out: $('.step output'), menos: $('.menos'), mais: $('.mais'), erro: $('.erro'), confirmar: $('.confirmar'),
   ok: $('.ok'), obrigado: $('.obrigado'), pagar: $('.pagar'), pix: $('.pix'), nota: $('.nota'), voltar: $('.voltar'), demo: $('.aviso-demo')
 };
@@ -121,9 +121,10 @@ let qtd = 1;
 function preencher(p) {
   const r = resta(p);
   pn.nome.textContent = p.nome; pn.desc.textContent = p.descricao;
-  pn.valor.textContent = brl(p.valor);
+  pn.valor.innerHTML = `${brl(COTA)}<small>por cota</small>`;
+  pn.total.textContent = `Valor total do módulo: ${brl(p.valor)} (${p.cotas} ${p.cotas > 1 ? 'cotas' : 'cota'})`;
   pn.cotas.innerHTML = Array.from({ length: p.cotas }, (_, i) => `<i class="${i < p.cotas - r ? 'tomada' : ''}"></i>`).join('');
-  pn.resta.textContent = r ? `${p.cotas} ${p.cotas > 1 ? 'cotas' : 'cota'} de ${brl(COTA)} · ` + (r === p.cotas ? 'nenhuma presenteada ainda' : r === 1 ? 'resta 1 cota' : `restam ${r} cotas`) : 'Este módulo já foi completado. Obrigado! Escolha outro para nos ajudar.';
+  pn.resta.textContent = r ? (r === p.cotas ? 'Nenhuma cota presenteada ainda' : r === 1 ? 'Resta 1 cota' : `Restam ${r} cotas`) : 'Este módulo já foi completado. Obrigado! Escolha outro para nos ajudar.';
   pn.form.hidden = !r;
   qtd = Math.min(Math.max(1, qtd), Math.max(1, r)); mostrarQtd(r);
   pn.demo.hidden = !modoDemo;
@@ -325,7 +326,7 @@ cenaEl.addEventListener('pointermove', e => {
   const id = alvoId(e); destacar(id);
   if (id) {
     const p = LISTA.find(q => q.id === id), r = cenaEl.getBoundingClientRect();
-    dica.innerHTML = `<b>${p.nome}</b><span>${resta(p) ? `${brl(p.valor)} · ${p.cotas} ${p.cotas > 1 ? 'cotas' : 'cota'}` : 'Completo'}</span>`;
+    dica.innerHTML = `<b>${p.nome}</b><span>${resta(p) ? `${p.cotas} ${p.cotas > 1 ? 'cotas' : 'cota'} de ${brl(COTA)} · total ${brl(p.valor)}` : 'Completo'}</span>`;
     let x = e.clientX - r.left + 16, y = e.clientY - r.top + 14;
     if (x > W - 230) x -= 250;
     dica.style.transform = `translate(${x}px,${y}px)`; dica.classList.add('on');
